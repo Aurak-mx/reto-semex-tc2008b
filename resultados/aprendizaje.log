@@ -1,0 +1,20 @@
+episodio   0  eps=0.30  recompensa/s= -0.65  W=  98.3
+episodio  25  eps=0.23  recompensa/s= -0.07  W=  21.5
+episodio  50  eps=0.16  recompensa/s= -0.82  W=  97.4
+episodio  75  eps=0.09  recompensa/s= -0.05  W=  17.6
+episodio 100  eps=0.02  recompensa/s= -0.47  W=  81.6
+episodio 125  eps=0.02  recompensa/s= -0.07  W=  21.4
+Tabla Q guardada en /Users/mg/Documents/Reto-SEMEX-TC2008B/proyecto/python/../resultados/q_tabla.json
+
+Verde en NS: fila mía (filas) x fila del otro eje (columnas), con 20-40 s de verde
+    0-2: M M M M
+    3-6: M M M M
+   7-12: M M M M
+    >12: M M M T
+
+Verde en EO: fila mía (filas) x fila del otro eje (columnas), con 20-40 s de verde
+    0-2: M M M M
+    3-6: M M M M
+   7-12: M M M M
+    >12: M M M M
+~/Documents/Reto-SEMEX-TC2008B/.venv/bin/python aprendizaje.py  184.68s user 1.99s system 92% cpu 3:20.73 total

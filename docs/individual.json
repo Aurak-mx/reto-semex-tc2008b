@@ -1,0 +1,135 @@
+{
+ "actividad": "EVIDENCIA 2 - Análisis de la solución y reflexión individual",
+ "materia": "Modelación de sistemas multiagentes con gráficas computacionales (Gpo 306)",
+ "profesor": "Raúl V. Ramírez Velarde y Alfredo Alan Flores Saldivar",
+ "fecha": "Diciembre de 2026",
+ "output": "/Users/mg/Documents/Reto-SEMEX-TC2008B/proyecto/docs/Evidencia2_Individual_Marcelo_Guille.docx",
+ "secciones": [
+  {
+   "titulo": "1. ¿Por qué seleccionamos este modelo multiagente?",
+   "bloques": [
+    {
+     "tipo": "p",
+     "texto": "Porque el problema ya viene repartido en partes que perciben y actúan por su cuenta. Los vehículos solo ven al de enfrente y su semáforo, los detectores solo ven su tramo y cada controlador solo conoce lo que le mandan sus detectores y su vecino. Separarlos en agentes nos dejó cambiar la política del controlador (fija, actuada, split o Q-Learning) sin tocar el vehículo ni el detector, y pasar de una intersección a tres solo repitiendo agentes y conectando los carriles."
+    },
+    {
+     "tipo": "p",
+     "texto": "Elegimos cada arquitectura según lo que hace el agente. El vehículo es reactivo basado en modelos, porque reacciona a lo que percibe y guarda su velocidad. El controlador es deliberativo en las políticas de reglas, porque evalúa la demanda contra umbrales y la permanencia. En Q-Learning es un agente que aprende de recompensas y castigos, como vimos en el módulo 5.2."
+    }
+   ]
+  },
+  {
+   "titulo": "2. ¿Qué variables tomamos para decidir?",
+   "bloques": [
+    {
+     "tipo": "p",
+     "texto": "Las que pidió SEMEX y miden los sensores, nunca datos puestos a mano:"
+    },
+    {
+     "tipo": "bullets",
+     "items": [
+      "**Volumen V y ocupación O** de cada detector. Van juntas porque una ocupación alta no siempre es mucho volumen.",
+      "**Fila Q** del acceso y **salidas V_sal** por la línea de alto.",
+      "**El aviso del vecino:** cuánto está desfogando hacia esta intersección y cuántos tiene formados.",
+      "**El tiempo de verde y el tiempo desde el último cambio de plan** (permanencia)."
+     ]
+    },
+    {
+     "tipo": "p",
+     "texto": "Las juntamos en D_i = w_q·Q/Q_ref + w_o·O/100 + w_v·V/V_ref. Las restricciones también son variables de decisión: g_min, g_max, intermitente, amarillo, todo rojo, ciclo fijo, desfase y permanencia."
+    }
+   ]
+  },
+  {
+   "titulo": "3. ¿Cómo interactúan esas variables con el resultado?",
+   "bloques": [
+    {
+     "tipo": "p",
+     "texto": "Si un acceso recibe menos verde del que necesita, su fila crece, sube su D y el controlador le da más verde. Con la fija ese lazo no existe, y en la hora pico la fila de García Roel en A crece sin límite (233 s de espera ahí). Pero al liberar A, sus coches llegan a B y C: con el split la espera de B pasa de 8 a 22 s. Es justo lo que dijo Rodolfo: no solo te deshaces de un problema, se lo pasas a la siguiente."
+    },
+    {
+     "tipo": "p",
+     "texto": "Por eso conectamos a los controladores. Con el aviso, B empieza a dar más verde cuando A empieza a soltar, y la espera del corredor en Alta baja de 142 s (sin aviso) a 121 s. La permanencia también interactúa con el resultado: reaccionar cada 5 min es más lento, pero evita que el plan cambie a cada rato."
+    }
+   ]
+  },
+  {
+   "titulo": "4. ¿Por qué ese diseño gráfico?",
+   "bloques": [
+    {
+     "tipo": "p",
+     "texto": "La pantalla dividida responde directo a la pregunta del reto: arriba el corredor con tiempos fijos y abajo el adaptativo, con las mismas llegadas, y la diferencia de espera en vivo. Usamos bandas horizontales porque el corredor es largo. Cada intersección tiene una fila en la tabla con su fase, su plan, el aviso que recibe, la decisión, el motivo y cuánto falta para que pueda volver a cambiar. Así se ven las interacciones del modelo y no solo coches moviéndose. Los coches y las calles se hacen por código con primitivas, como en las actividades de OBJ y C#."
+    },
+    {
+     "tipo": "imagen",
+     "ruta": "/Users/mg/Documents/Reto-SEMEX-TC2008B/proyecto/docs/capturas/unity_calle_alta.png",
+     "ancho": 560,
+     "alto": 315,
+     "pie": "Vista a nivel de calle en B (hora pico): con el split, la fila que A desfoga llega a B (abajo); con la fija, B está vacía (arriba)."
+    }
+   ]
+  },
+  {
+   "titulo": "5. Ventajas de la solución",
+   "bloques": [
+    {
+     "tipo": "bullets",
+     "items": [
+      "Cumple todo lo que pidió SEMEX: datos de sensores, tiempos de seguridad, permanencia, ciclo fijo y al menos dos intersecciones (tenemos tres).",
+      "Usa los aforos reales y el modelo se valida solo: lo que A manda a B coincide con el aforo de B.",
+      "La seguridad no depende de la política, y 12 pruebas automáticas lo revisan.",
+      "Con tráfico normal no cambia nada; cada decisión queda en una bitácora con su motivo.",
+      "Se puede cambiar el número de intersecciones con un parámetro."
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "6. Desventajas",
+   "bloques": [
+    {
+     "tipo": "bullets",
+     "items": [
+      "Un carril por acceso, sin vueltas ni peatones, y cuadras de la misma longitud.",
+      "Los umbrales los elegimos con barridos sobre los mismos escenarios, no con datos de otro día.",
+      "El split gana menos que la actuada porque respeta la permanencia y el ciclo fijo.",
+      "Q-Learning no ve al vecino y pierde con demanda balanceada.",
+      "La visualización es fuera de línea: no se puede cambiar la demanda mientras corre."
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "7. ¿Qué modificaríamos?",
+   "bloques": [
+    {
+     "tipo": "bullets",
+     "items": [
+      "Contrapresión: si B está lleno, que A no le mande más verde a García Roel.",
+      "Modelar los carriles y vueltas reales del croquis y calibrar con la capacidad observada.",
+      "Elegir los umbrales con datos de otro periodo para no sobreajustarlos.",
+      "Dar al Q-Learning el aviso del vecino en su estado.",
+      "Conectar Unity con Python por HTTP para mover la demanda en vivo."
+     ]
+    }
+   ]
+  },
+  {
+   "titulo": "8. Reflexión sobre mi aprendizaje",
+   "bloques": [
+    {
+     "tipo": "p",
+     "texto": "[Marcelo: revisa y ajusta este párrafo con tus palabras y con lo que escribiste en las expectativas de la Revisión 1.]"
+    },
+    {
+     "tipo": "p",
+     "texto": "Al inicio del bloque esperaba aprender a programar agentes y a mover cosas en Unity, y pensaba que lo difícil iba a ser la parte gráfica. Lo más difícil fue que la comparación fuera justa y que el resultado respondiera lo que pide el socio formador. Primero hicimos una sola intersección y el adaptativo se veía muy bien. Al escuchar a SEMEX pasamos a tres, y vimos que liberar la primera le cargaba el problema a la siguiente. Ahí entendí que un sistema multiagente no se evalúa por un agente, sino por el todo."
+    },
+    {
+     "tipo": "p",
+     "texto": "También aprendí que adaptar no es cambiar todo el tiempo. Una heurística que cumple la permanencia y el ciclo fijo gana menos en la simulación que una que cambia cada segundo, pero es la única que se podría poner en la calle. Con Q-Learning entendí qué hacen las recompensas y los castigos: un premio mal puesto volvía al agente miope y olvidar el descuento por tiempo hacía que nunca cambiara de fase. Para lo que sigue me quedo con separar bien a los agentes, medir antes de afirmar y documentar cada parámetro."
+    }
+   ]
+  }
+ ]
+}

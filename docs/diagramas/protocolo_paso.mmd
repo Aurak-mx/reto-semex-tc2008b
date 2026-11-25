@@ -1,0 +1,36 @@
+sequenceDiagram
+    autonumber
+    participant M as Corredor (entorno)
+    participant V as Vehiculo i
+    participant S as Semaforo (cruce, acceso)
+    participant D as Detector (cruce, acceso)
+    participant A as Controlador A
+    participant B as Controlador B (vecino)
+    Note over M: cada paso de 0.5 s
+    M->>M: crear_vehiculos() (llegadas Poisson con semilla, solo en accesos de fuera)
+    loop cada vehículo (percibir y decidir)
+        V->>M: percibe al líder (en su carril o, al final de la salida, el último del siguiente cruce)
+        V->>S: percibe color (interacción indirecta)
+        V->>M: ¿cruce ocupado por el otro eje?
+        V->>V: a = IDM(brecha, v_lider) / alto en la línea
+    end
+    loop cada vehículo (actuar)
+        V->>M: mueve x (modifica el entorno)
+        M->>M: si terminó la salida de A hacia el este: pasar_a(B, Oeste)
+    end
+    D->>M: mide ocupación, conteo, fila y salidas por la línea
+    D-)A: INFORM {V veh/h, O %, Q, espera, brecha, V_sal}
+    A-)B: AVISO {desde A, V_sal, Q, D_aviso} (lo que A le va a mandar)
+    B-)A: AVISO {desde B, ...} (en sentido oeste)
+    A->>A: D_i = w_q·Q/Q_ref + w_o·O/100 + w_v·V/V_ref (split: max con D_aviso)
+    alt política fija
+        A->>A: cambia al cumplirse el tiempo del plan (ciclo 80 s, desfase 40 s)
+    else actuada
+        A->>A: reglas MANTENER / EXTENDER / TERMINAR
+    else split coordinado
+        A->>A: cada 300 s, si D ≥ D_split: reparte el verde (ALARGAR NS / EO), ciclo fijo
+    else Q-Learning
+        A->>A: s=(eje, fila mía, fila otra, verde) → argmax Q(s,a)
+        A->>A: Q(s,a) += α[r + γ^τ·max Q(s',·) − Q(s,a)]
+    end
+    A->>S: REQUEST color (verde → intermitente → amarillo → todo rojo)

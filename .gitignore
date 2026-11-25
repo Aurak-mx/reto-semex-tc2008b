@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.DS_Store
+unity/InterseccionSEMEX/Library/
+unity/InterseccionSEMEX/Temp/
+unity/InterseccionSEMEX/Logs/
+unity/InterseccionSEMEX/UserSettings/
+unity/InterseccionSEMEX/obj/
+unity/*.log
+unity/Build/
+docs/diagramas/pp.json
+*.csproj
+*.slnx
+~$*
+resultados/replays/

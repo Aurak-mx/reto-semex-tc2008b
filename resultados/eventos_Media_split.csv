@@ -1,0 +1,37 @@
+t,interseccion,accion,detalle
+320.5,A,MANTENER,D_NS=0.72 D_EO=1.21: ninguna fase rebasa D_split · aviso B->Este: D=1.00
+320.5,C,MANTENER,D_NS=1.12 D_EO=1.16: ninguna fase rebasa D_split · aviso B->Oeste: D=1.00
+360.0,B,MANTENER,"D_NS=0.14 D_EO=1.01: ninguna fase rebasa D_split · aviso A->Oeste: D=1.10, C->Este: D=1.10"
+640.5,A,MANTENER,D_NS=0.61 D_EO=1.65: ninguna fase rebasa D_split · aviso B->Este: D=1.00
+640.5,C,MANTENER,D_NS=1.72 D_EO=2.32: ninguna fase rebasa D_split · aviso B->Oeste: D=0.80
+680.0,B,MANTENER,"D_NS=0.20 D_EO=1.65: ninguna fase rebasa D_split · aviso A->Oeste: D=0.80, C->Este: D=0.60"
+960.5,A,MANTENER,D_NS=0.86 D_EO=2.00: ninguna fase rebasa D_split · aviso B->Este: D=0.53
+960.5,C,MANTENER,D_NS=1.40 D_EO=1.30: ninguna fase rebasa D_split · aviso B->Oeste: D=0.93
+1000.0,B,MANTENER,"D_NS=0.12 D_EO=1.43: ninguna fase rebasa D_split · aviso A->Oeste: D=1.10, C->Este: D=0.80"
+1280.5,C,MANTENER,D_NS=0.84 D_EO=1.50: ninguna fase rebasa D_split · aviso B->Oeste: D=0.93
+1280.5,A,MANTENER,D_NS=0.53 D_EO=1.88: ninguna fase rebasa D_split · aviso B->Este: D=0.80
+1320.0,B,MANTENER,"D_NS=0.27 D_EO=1.37: ninguna fase rebasa D_split · aviso A->Oeste: D=0.67, C->Este: D=0.80"
+1600.5,C,MANTENER,D_NS=0.72 D_EO=1.40: ninguna fase rebasa D_split · aviso B->Oeste: D=0.87
+1600.5,A,MANTENER,D_NS=0.85 D_EO=1.58: ninguna fase rebasa D_split · aviso B->Este: D=0.53
+1640.0,B,MANTENER,"D_NS=0.23 D_EO=1.26: ninguna fase rebasa D_split · aviso A->Oeste: D=1.00, C->Este: D=0.73"
+1920.5,C,MANTENER,D_NS=1.15 D_EO=1.38: ninguna fase rebasa D_split · aviso B->Oeste: D=1.00
+1920.5,A,MANTENER,D_NS=0.59 D_EO=2.04: ninguna fase rebasa D_split · aviso B->Este: D=0.73
+1960.0,B,MANTENER,"D_NS=0.23 D_EO=1.47: ninguna fase rebasa D_split · aviso A->Oeste: D=1.03, C->Este: D=0.67"
+2240.5,C,MANTENER,D_NS=1.09 D_EO=1.14: ninguna fase rebasa D_split · aviso B->Oeste: D=1.00
+2240.5,A,MANTENER,D_NS=0.45 D_EO=1.40: ninguna fase rebasa D_split · aviso B->Este: D=0.47
+2280.0,B,MANTENER,"D_NS=0.12 D_EO=1.14: ninguna fase rebasa D_split · aviso A->Oeste: D=0.87, C->Este: D=0.73"
+2560.5,C,MANTENER,D_NS=1.41 D_EO=1.30: ninguna fase rebasa D_split · aviso B->Oeste: D=1.00
+2560.5,A,MANTENER,D_NS=0.72 D_EO=1.61: ninguna fase rebasa D_split · aviso B->Este: D=0.53
+2600.0,B,MANTENER,"D_NS=0.22 D_EO=1.26: ninguna fase rebasa D_split · aviso A->Oeste: D=1.10, C->Este: D=1.10"
+2880.5,C,MANTENER,D_NS=0.75 D_EO=1.58: ninguna fase rebasa D_split · aviso B->Oeste: D=1.00
+2880.5,A,MANTENER,D_NS=0.59 D_EO=2.03: ninguna fase rebasa D_split · aviso B->Este: D=0.87
+2920.0,B,MANTENER,"D_NS=0.31 D_EO=1.46: ninguna fase rebasa D_split · aviso A->Oeste: D=1.10, C->Este: D=0.53"
+3200.5,C,MANTENER,D_NS=1.08 D_EO=1.42: ninguna fase rebasa D_split · aviso B->Oeste: D=1.00
+3200.5,A,MANTENER,D_NS=0.50 D_EO=2.10: ninguna fase rebasa D_split · aviso B->Este: D=0.93
+3240.0,B,MANTENER,"D_NS=0.17 D_EO=1.52: ninguna fase rebasa D_split · aviso A->Oeste: D=0.47, C->Este: D=0.87"
+3520.5,A,MANTENER,D_NS=0.53 D_EO=1.81: ninguna fase rebasa D_split · aviso B->Este: D=0.87
+3520.5,C,MANTENER,D_NS=1.04 D_EO=1.25: ninguna fase rebasa D_split · aviso B->Oeste: D=1.00
+3560.0,B,MANTENER,"D_NS=0.18 D_EO=1.38: ninguna fase rebasa D_split · aviso A->Oeste: D=1.03, C->Este: D=0.67"
+3840.5,A,MANTENER,D_NS=0.52 D_EO=1.41: ninguna fase rebasa D_split · aviso B->Este: D=0.47
+3840.5,C,MANTENER,D_NS=1.11 D_EO=1.20: ninguna fase rebasa D_split · aviso B->Oeste: D=1.00
+3880.0,B,MANTENER,"D_NS=0.22 D_EO=1.16: ninguna fase rebasa D_split · aviso A->Oeste: D=1.10, C->Este: D=0.73"

@@ -1,0 +1,37 @@
+t,interseccion,accion,detalle
+320.5,A,MANTENER,D_NS=0.84 D_EO=1.88: ninguna fase rebasa D_split · aviso B->Este: D=0.60
+320.5,C,MANTENER,D_NS=1.18 D_EO=1.11: ninguna fase rebasa D_split · aviso B->Oeste: D=1.00
+360.0,B,MANTENER,"D_NS=0.16 D_EO=1.40: ninguna fase rebasa D_split · aviso A->Oeste: D=1.10, C->Este: D=1.10"
+640.5,A,ALARGAR EO,"D_NS=0.95 D_EO=2.77: NS 34->24 s, EO 34->44 s · aviso B->Este: D=1.00"
+640.5,C,MANTENER,D_NS=1.95 D_EO=2.04: ninguna fase rebasa D_split · aviso B->Oeste: D=1.00
+680.0,B,MANTENER,"D_NS=0.28 D_EO=1.99: ninguna fase rebasa D_split · aviso A->Oeste: D=1.13, C->Este: D=0.83"
+960.5,A,MANTENER,D_NS=0.97 D_EO=2.62: el reparto ya va con la demanda · aviso B->Este: D=0.47
+960.5,C,MANTENER,D_NS=1.60 D_EO=1.67: ninguna fase rebasa D_split · aviso B->Oeste: D=1.20
+1000.0,B,ALARGAR EO,"D_NS=0.18 D_EO=2.79: NS 34->24 s, EO 34->44 s · aviso A->Oeste: D=1.00, C->Este: D=0.53"
+1280.5,C,ALARGAR EO,"D_NS=0.77 D_EO=2.56: NS 34->24 s, EO 34->44 s · aviso B->Oeste: D=1.13"
+1280.5,A,MANTENER,D_NS=1.19 D_EO=2.65: el reparto ya va con la demanda · aviso B->Este: D=0.87
+1320.0,B,ALARGAR EO,"D_NS=0.23 D_EO=2.98: NS 24->14 s, EO 44->54 s · aviso A->Oeste: D=1.13, C->Este: D=0.93"
+1600.5,C,ALARGAR EO,"D_NS=0.99 D_EO=2.94: NS 24->17 s, EO 44->51 s · aviso B->Oeste: D=0.93"
+1600.5,A,MANTENER,D_NS=1.31 D_EO=2.65: el reparto ya va con la demanda · aviso B->Este: D=0.73
+1640.0,B,MANTENER,"D_NS=0.38 D_EO=2.88: el reparto ya va con la demanda · aviso A->Oeste: D=1.13, C->Este: D=0.47"
+1920.5,C,ALARGAR NS,"D_NS=2.47 D_EO=2.78: NS 17->27 s, EO 51->41 s · aviso B->Oeste: D=1.13"
+1920.5,A,ALARGAR EO,"D_NS=0.62 D_EO=2.65: NS 24->14 s, EO 44->54 s · aviso B->Este: D=0.67"
+1960.0,B,MANTENER,"D_NS=0.21 D_EO=2.73: el reparto ya va con la demanda · aviso A->Oeste: D=1.13, C->Este: D=0.40"
+2240.5,C,ALARGAR NS,"D_NS=2.81 D_EO=2.90: NS 27->33 s, EO 41->35 s · aviso B->Oeste: D=0.90"
+2240.5,A,ALARGAR NS,"D_NS=1.61 D_EO=2.51: NS 14->24 s, EO 54->44 s · aviso B->Este: D=0.53"
+2280.0,B,MANTENER,"D_NS=0.20 D_EO=2.72: el reparto ya va con la demanda · aviso A->Oeste: D=0.80, C->Este: D=0.60"
+2560.5,C,MANTENER,D_NS=2.66 D_EO=3.08: el reparto ya va con la demanda · aviso B->Oeste: D=0.90
+2560.5,A,ALARGAR NS,"D_NS=2.53 D_EO=2.63: NS 24->33 s, EO 44->35 s · aviso B->Este: D=0.40"
+2600.0,B,MANTENER,"D_NS=0.39 D_EO=3.01: el reparto ya va con la demanda · aviso A->Oeste: D=0.93, C->Este: D=0.53"
+2880.5,C,ALARGAR EO,"D_NS=1.28 D_EO=3.09: NS 33->23 s, EO 35->45 s · aviso B->Oeste: D=0.90"
+2880.5,A,ALARGAR EO,"D_NS=1.04 D_EO=2.77: NS 33->23 s, EO 35->45 s · aviso B->Este: D=0.67"
+2920.0,B,MANTENER,"D_NS=0.27 D_EO=3.01: el reparto ya va con la demanda · aviso A->Oeste: D=1.13, C->Este: D=0.47"
+3200.5,C,MANTENER,D_NS=1.66 D_EO=2.93: el reparto ya va con la demanda · aviso B->Oeste: D=0.93
+3200.5,A,ALARGAR EO,"D_NS=0.77 D_EO=2.60: NS 23->16 s, EO 45->52 s · aviso B->Este: D=0.73"
+3240.0,B,MANTENER,"D_NS=0.17 D_EO=2.87: el reparto ya va con la demanda · aviso A->Oeste: D=1.13, C->Este: D=0.60"
+3520.5,A,ALARGAR NS,"D_NS=1.58 D_EO=2.52: NS 16->26 s, EO 52->42 s · aviso B->Este: D=0.27"
+3520.5,C,MANTENER,D_NS=1.98 D_EO=2.94: el reparto ya va con la demanda · aviso B->Oeste: D=0.93
+3560.0,B,MANTENER,"D_NS=0.44 D_EO=2.82: el reparto ya va con la demanda · aviso A->Oeste: D=0.93, C->Este: D=0.40"
+3840.5,A,ALARGAR NS,"D_NS=2.46 D_EO=2.68: NS 26->33 s, EO 42->35 s · aviso B->Este: D=0.40"
+3840.5,C,ALARGAR NS,"D_NS=2.30 D_EO=2.92: NS 23->30 s, EO 45->38 s · aviso B->Oeste: D=0.93"
+3880.0,B,MANTENER,"D_NS=0.28 D_EO=2.86: el reparto ya va con la demanda · aviso A->Oeste: D=1.10, C->Este: D=0.40"

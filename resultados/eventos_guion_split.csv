@@ -1,0 +1,34 @@
+t,interseccion,accion,detalle
+160.5,A,MANTENER,D_NS=0.20 D_EO=0.53: demanda baja: plan base · aviso B->Este: D=0.47
+160.5,C,MANTENER,D_NS=0.48 D_EO=0.91: demanda baja: plan base · aviso B->Oeste: D=0.47
+200.0,B,MANTENER,"D_NS=0.03 D_EO=0.68: demanda baja: plan base · aviso A->Oeste: D=0.17, C->Este: D=0.53"
+320.5,C,MANTENER,D_NS=0.70 D_EO=0.49: demanda baja: plan base · aviso B->Oeste: D=0.20
+320.5,A,MANTENER,D_NS=0.30 D_EO=0.79: demanda baja: plan base · aviso B->Este: D=0.20
+360.0,B,MANTENER,"D_NS=0.18 D_EO=0.55: demanda baja: plan base · aviso A->Oeste: D=0.13, C->Este: D=0.47"
+480.5,A,MANTENER,D_NS=0.18 D_EO=0.60: demanda baja: plan base · aviso B->Este: D=0.73
+480.5,C,MANTENER,D_NS=0.83 D_EO=0.88: demanda baja: plan base · aviso B->Oeste: D=0.07
+520.0,B,MANTENER,"D_NS=0.13 D_EO=0.89: demanda baja: plan base · aviso A->Oeste: D=0.27, C->Este: D=0.87"
+640.5,A,MANTENER,D_NS=0.13 D_EO=1.15: ninguna fase rebasa D_split · aviso B->Este: D=1.00
+640.5,C,MANTENER,D_NS=0.81 D_EO=1.61: ninguna fase rebasa D_split · aviso B->Oeste: D=0.47
+680.0,B,MANTENER,"D_NS=0.13 D_EO=1.26: ninguna fase rebasa D_split · aviso A->Oeste: D=1.10, C->Este: D=1.10"
+800.5,A,MANTENER,D_NS=0.17 D_EO=2.47: ninguna fase rebasa D_split · aviso B->Este: D=1.00
+800.5,C,MANTENER,D_NS=0.35 D_EO=1.74: ninguna fase rebasa D_split · aviso B->Oeste: D=1.00
+840.0,B,MANTENER,"D_NS=0.10 D_EO=1.89: ninguna fase rebasa D_split · aviso A->Oeste: D=1.10, C->Este: D=0.53"
+960.5,A,ALARGAR EO,"D_NS=0.08 D_EO=2.76: NS 34->24 s, EO 34->44 s · aviso B->Este: D=0.80"
+960.5,C,MANTENER,D_NS=0.47 D_EO=1.56: ninguna fase rebasa D_split · aviso B->Oeste: D=1.00
+1000.0,B,MANTENER,"D_NS=0.08 D_EO=1.99: ninguna fase rebasa D_split · aviso A->Oeste: D=1.13, C->Este: D=0.73"
+1120.5,A,ALARGAR EO,"D_NS=0.28 D_EO=2.60: NS 24->14 s, EO 44->54 s · aviso B->Este: D=0.93"
+1120.5,C,MANTENER,D_NS=0.32 D_EO=1.58: ninguna fase rebasa D_split · aviso B->Oeste: D=1.20
+1160.0,B,ALARGAR EO,"D_NS=0.19 D_EO=2.52: NS 34->24 s, EO 34->44 s · aviso A->Oeste: D=1.13, C->Este: D=1.10"
+1280.5,A,MANTENER,D_NS=0.19 D_EO=2.53: el reparto ya va con la demanda · aviso B->Este: D=1.00
+1280.5,C,MANTENER,D_NS=0.68 D_EO=2.43: ninguna fase rebasa D_split · aviso B->Oeste: D=1.20
+1320.0,B,ALARGAR EO,"D_NS=0.11 D_EO=2.88: NS 24->14 s, EO 44->54 s · aviso A->Oeste: D=0.87, C->Este: D=0.63"
+1440.5,A,MANTENER,D_NS=0.26 D_EO=1.88: ninguna fase rebasa D_split · aviso B->Este: D=0.67
+1440.5,C,ALARGAR EO,"D_NS=0.93 D_EO=2.88: NS 34->24 s, EO 34->44 s · aviso B->Oeste: D=1.00"
+1480.0,B,MANTENER,"D_NS=0.04 D_EO=2.49: ninguna fase rebasa D_split · aviso A->Oeste: D=0.07, C->Este: D=0.47"
+1600.5,C,ALARGAR EO,"D_NS=0.72 D_EO=2.54: NS 24->15 s, EO 44->53 s · aviso B->Oeste: D=0.13"
+1600.5,A,REGRESAR,D_NS=0.20 D_EO=0.92: demanda baja: regreso al plan base · aviso B->Este: D=0.53
+1640.0,B,REGRESAR,"D_NS=0.10 D_EO=0.93: demanda baja: regreso al plan base · aviso A->Oeste: D=0.20, C->Este: D=0.33"
+1760.5,A,MANTENER,D_NS=0.15 D_EO=0.73: demanda baja: plan base · aviso B->Este: D=0.60
+1760.5,C,MANTENER,D_NS=1.56 D_EO=0.75: ninguna fase rebasa D_split · aviso B->Oeste: D=0.20
+1800.0,B,MANTENER,"D_NS=0.12 D_EO=0.65: demanda baja: plan base · aviso A->Oeste: D=0.53, C->Este: D=0.13"

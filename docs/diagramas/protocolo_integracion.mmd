@@ -1,0 +1,18 @@
+sequenceDiagram
+    autonumber
+    participant P as experimentos.py (AgentPy)
+    participant J as JSON en StreamingAssets
+    participant U as DemoSEMEX (Unity)
+    participant I as Corredor3D
+    participant G as Coche3D / semáforos / detectores
+    P->>P: corre escenario × política (semilla 0, 30 min, 3 intersecciones)
+    P->>J: escribe {escenario}_{politica}.json (1 cuadro por segundo, un EstadoCruce por intersección)
+    U->>J: lee el JSON de la fija y el de la adaptativa
+    U->>I: Crear(replay, origen, cámara) → arma A, B y C sobre García Roel
+    loop cada frame de Unity
+        U->>I: Actualizar(t · velocidad)
+        I->>I: interpola x por id (si pasó de A a B, suma la separación)
+        I->>G: posición, rotación, color de estado, luces, detector
+        I->>I: View Frustum Culling (TestPlanesAABB)
+        U->>U: OnGUI: fase, plan, aviso, decisión y permanencia por intersección, V, O, Q, D, gráfica
+    end

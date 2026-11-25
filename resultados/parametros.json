@@ -1,0 +1,231 @@
+{
+  "parametros": {
+    "dt": 0.5,
+    "duracion": 3600,
+    "calentamiento": 300,
+    "seed": 0,
+    "politica": "fija",
+    "n_cruces": 3,
+    "largo_entrada": 150,
+    "ancho_cruce": 14,
+    "largo_salida": 100,
+    "v_max": 13.9,
+    "a_max": 1.5,
+    "b_conf": 2.0,
+    "b_max": 4.5,
+    "s0": 2.0,
+    "T_seg": 1.2,
+    "largo_veh": 4.5,
+    "v_espera": 1.0,
+    "verde_fijo": 34,
+    "intermitente": 3,
+    "amarillo": 3,
+    "todo_rojo": 3,
+    "g_min": 10,
+    "g_max": 60,
+    "desfase": 40,
+    "coordinar": true,
+    "pos_detector": 30,
+    "largo_detector": 5,
+    "ventana": 60,
+    "Q_ref": 10,
+    "V_ref": 900,
+    "w_q": 1.0,
+    "w_o": 1.0,
+    "w_v": 1.0,
+    "D_bajo": 1.0,
+    "D_alto": 1.5,
+    "brecha": 3.0,
+    "permanencia": 300,
+    "umbral_split": 0.15,
+    "paso_split": 10,
+    "regla_split": "objetivo",
+    "D_split": 2.5,
+    "tolerancia_split": 6,
+    "periodo_rl": 2,
+    "alpha_rl": 0.1,
+    "gamma_rl": 0.9,
+    "epsilon": 0.0,
+    "premio_cruce": 0.0,
+    "castigo_espera": 0.02,
+    "castigo_cambio": 0.2,
+    "entrenar": false
+  },
+  "escenarios": {
+    "Baja": [
+      {
+        "Norte": 113,
+        "Sur": 60,
+        "Este": 113,
+        "Oeste": 218
+      },
+      {
+        "Norte": 66,
+        "Sur": 39,
+        "Este": 295,
+        "Oeste": 376
+      },
+      {
+        "Norte": 287,
+        "Sur": 160,
+        "Este": 305,
+        "Oeste": 417
+      }
+    ],
+    "Media": [
+      {
+        "Norte": 336,
+        "Sur": 179,
+        "Este": 338,
+        "Oeste": 649
+      },
+      {
+        "Norte": 113,
+        "Sur": 66,
+        "Este": 503,
+        "Oeste": 640
+      },
+      {
+        "Norte": 446,
+        "Sur": 249,
+        "Este": 474,
+        "Oeste": 648
+      }
+    ],
+    "Alta": [
+      {
+        "Norte": 381,
+        "Sur": 258,
+        "Este": 444,
+        "Oeste": 968
+      },
+      {
+        "Norte": 133,
+        "Sur": 48,
+        "Este": 424,
+        "Oeste": 614
+      },
+      {
+        "Norte": 458,
+        "Sur": 308,
+        "Este": 410,
+        "Oeste": 809
+      }
+    ],
+    "Alta balanceada": [
+      {
+        "Norte": 513,
+        "Sur": 513,
+        "Este": 513,
+        "Oeste": 513
+      },
+      {
+        "Norte": 513,
+        "Sur": 513,
+        "Este": 513,
+        "Oeste": 513
+      },
+      {
+        "Norte": 513,
+        "Sur": 513,
+        "Este": 513,
+        "Oeste": 513
+      }
+    ]
+  },
+  "guion": [
+    [
+      [
+        0,
+        {
+          "Norte": 113,
+          "Sur": 60,
+          "Este": 113,
+          "Oeste": 218
+        }
+      ],
+      [
+        600,
+        {
+          "Norte": 60,
+          "Sur": 40,
+          "Este": 150,
+          "Oeste": 1050
+        }
+      ],
+      [
+        1200,
+        {
+          "Norte": 113,
+          "Sur": 60,
+          "Este": 113,
+          "Oeste": 218
+        }
+      ]
+    ],
+    [
+      [
+        0,
+        {
+          "Norte": 66,
+          "Sur": 39,
+          "Este": 295,
+          "Oeste": 376
+        }
+      ],
+      [
+        600,
+        {
+          "Norte": 50,
+          "Sur": 30,
+          "Este": 0,
+          "Oeste": 0
+        }
+      ],
+      [
+        1200,
+        {
+          "Norte": 66,
+          "Sur": 39,
+          "Este": 295,
+          "Oeste": 376
+        }
+      ]
+    ],
+    [
+      [
+        0,
+        {
+          "Norte": 287,
+          "Sur": 160,
+          "Este": 305,
+          "Oeste": 417
+        }
+      ],
+      [
+        600,
+        {
+          "Norte": 150,
+          "Sur": 80,
+          "Este": 600,
+          "Oeste": 0
+        }
+      ],
+      [
+        1200,
+        {
+          "Norte": 287,
+          "Sur": 160,
+          "Este": 305,
+          "Oeste": 417
+        }
+      ]
+    ]
+  ],
+  "parametros_guion": {
+    "calentamiento": 0,
+    "duracion": 1800,
+    "permanencia": 160
+  },
+  "semillas": 10
+}

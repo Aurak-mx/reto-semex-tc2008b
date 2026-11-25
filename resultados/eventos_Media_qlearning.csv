@@ -1,0 +1,362 @@
+t,interseccion,accion,detalle
+37.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+51.5,C,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=54 s)"
+53.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+67.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+69.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+83.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+85.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+97.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+99.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+105.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=14 s)"
+113.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+115.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+121.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+137.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=16 s)"
+153.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+159.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+167.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+169.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+175.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+183.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+187.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=12 s)"
+209.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=16 s)"
+229.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+241.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+245.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+257.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+275.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+291.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+309.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=12 s)"
+323.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+339.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+341.5,C,TERMINAR,NS: escudo: verde máximo (g=60 s)
+375.5,A,TERMINAR,EO: escudo: verde máximo (g=60 s)
+397.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=16 s)"
+405.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+407.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+421.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+463.5,A,TERMINAR,EO: escudo: verde máximo (g=60 s)
+467.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+473.5,C,TERMINAR,NS: escudo: verde máximo (g=60 s)
+483.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+487.5,A,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=18 s)"
+539.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+549.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+553.5,A,TERMINAR,EO: escudo: verde máximo (g=60 s)
+565.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+605.5,C,TERMINAR,NS: escudo: verde máximo (g=60 s)
+619.5,A,TERMINAR,NS: escudo: verde máximo (g=60 s)
+623.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=52 s)"
+625.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=14 s)"
+639.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+649.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=18 s)"
+661.0,B,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=16 s)"
+665.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+677.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+683.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=12 s)"
+705.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=16 s)"
+715.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+727.5,A,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=16 s)"
+743.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+759.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+781.5,C,TERMINAR,NS: escudo: verde máximo (g=60 s)
+793.5,A,TERMINAR,EO: escudo: verde máximo (g=60 s)
+813.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=14 s)"
+825.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+827.5,C,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+829.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+841.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+845.5,C,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=12 s)"
+845.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+861.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+877.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+895.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=12 s)"
+907.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+911.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+911.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+923.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+965.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=48 s)"
+977.5,C,TERMINAR,NS: escudo: verde máximo (g=60 s)
+981.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+989.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+1001.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=14 s)"
+1005.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1017.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1029.5,C,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=46 s)"
+1037.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=14 s)"
+1045.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1053.5,A,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=10 s)"
+1065.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=14 s)"
+1071.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+1081.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1087.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1099.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1101.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=14 s)"
+1115.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1117.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1137.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=14 s)"
+1153.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+1153.5,C,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=10 s)"
+1161.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1169.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1177.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=18 s)"
+1177.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1193.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1223.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1235.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+1239.5,C,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1239.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1251.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1255.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1271.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+1285.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1287.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1301.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1313.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=56 s)"
+1319.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=12 s)"
+1329.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1333.5,C,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1335.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1349.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1365.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+1381.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1381.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1395.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+1397.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1405.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=18 s)"
+1411.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1415.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=12 s)"
+1421.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1431.0,B,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=14 s)"
+1431.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1447.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1451.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=14 s)"
+1467.5,C,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1471.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=14 s)"
+1483.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1487.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+1503.5,A,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=10 s)"
+1513.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+1529.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1529.5,C,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1545.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1549.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1561.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+1567.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=12 s)"
+1577.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1583.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+1587.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=52 s)"
+1599.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1603.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1635.5,C,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=52 s)"
+1651.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1655.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=46 s)"
+1665.5,A,TERMINAR,EO: escudo: verde máximo (g=60 s)
+1669.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=12 s)"
+1671.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1685.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1685.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=14 s)"
+1701.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+1703.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=12 s)"
+1717.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1717.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1721.5,C,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=12 s)"
+1733.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1739.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=16 s)"
+1757.5,A,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=12 s)"
+1787.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+1799.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+1803.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1815.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1819.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1835.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+1851.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1853.5,C,TERMINAR,NS: escudo: verde máximo (g=60 s)
+1881.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+1897.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1897.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1899.5,C,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+1913.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1917.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=12 s)"
+1933.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+1933.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=14 s)"
+1949.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+1951.5,C,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=12 s)"
+1963.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+1979.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+1995.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+2011.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2017.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2027.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=42 s)"
+2039.5,C,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=16 s)"
+2043.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2057.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+2073.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2105.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2109.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2119.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+2125.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2129.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=18 s)"
+2135.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2151.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+2167.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2191.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2195.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2207.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2215.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=42 s)"
+2231.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2247.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+2261.5,C,TERMINAR,NS: escudo: verde máximo (g=60 s)
+2263.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2273.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2289.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2309.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+2325.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2327.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2335.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+2351.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2391.5,A,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2393.5,C,TERMINAR,NS: escudo: verde máximo (g=60 s)
+2413.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=16 s)"
+2417.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2417.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=18 s)"
+2429.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+2433.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2433.5,C,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=10 s)"
+2447.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=12 s)"
+2455.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=16 s)"
+2463.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+2471.5,C,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=10 s)"
+2481.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=12 s)"
+2489.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=12 s)"
+2499.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2503.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=16 s)"
+2509.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=14 s)"
+2515.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2519.5,A,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=10 s)"
+2525.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+2543.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=12 s)"
+2565.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=16 s)"
+2581.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2581.5,C,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=10 s)"
+2585.5,A,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2597.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2647.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2651.5,A,TERMINAR,NS: escudo: verde máximo (g=60 s)
+2663.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2665.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=12 s)"
+2679.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2681.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+2697.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+2703.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=16 s)"
+2713.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2745.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2759.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+2761.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2769.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2775.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2791.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=16 s)"
+2807.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+2807.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+2823.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2823.5,C,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=10 s)"
+2839.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+2841.5,A,TERMINAR,EO: escudo: verde máximo (g=60 s)
+2857.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=12 s)"
+2857.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2885.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=56 s)"
+2901.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2903.5,C,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+2903.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+2919.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2919.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2935.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+2943.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=18 s)"
+2951.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2959.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+2961.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=54 s)"
+2977.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+2997.5,C,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+3005.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+3013.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3021.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3043.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3059.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3073.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=46 s)"
+3079.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3089.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3105.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+3121.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3125.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3137.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+3141.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3145.5,C,TERMINAR,NS: escudo: verde máximo (g=60 s)
+3153.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3175.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=16 s)"
+3191.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3195.5,C,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=44 s)"
+3207.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3211.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+3223.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+3227.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+3243.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+3245.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=48 s)"
+3259.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+3261.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3275.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3289.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3291.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+3305.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3309.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=12 s)"
+3319.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=52 s)"
+3325.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+3335.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3343.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=12 s)"
+3371.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3383.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=42 s)"
+3387.0,B,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+3399.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3409.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3423.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=18 s)"
+3427.5,C,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=12 s)"
+3439.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3453.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3455.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+3469.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3471.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+3493.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3495.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=18 s)"
+3511.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+3535.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3551.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3559.5,C,TERMINAR,NS: escudo: verde máximo (g=60 s)
+3567.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=50 s)"
+3583.5,C,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=18 s)"
+3583.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3599.5,C,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=10 s)"
+3603.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=14 s)"
+3617.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3619.5,A,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3633.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3665.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3679.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=54 s)"
+3687.5,C,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=16 s)"
+3695.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+3697.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=58 s)"
+3713.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3741.5,A,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+3753.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3757.5,A,TERMINAR,"NS: Q=-6.7 s=(0, 0, 1, 0) (g=10 s)"
+3773.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=10 s)"
+3779.0,B,TERMINAR,EO: escudo: verde máximo (g=60 s)
+3789.5,A,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=10 s)"
+3795.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3809.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=14 s)"
+3819.5,C,TERMINAR,NS: escudo: verde máximo (g=60 s)
+3825.5,A,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=10 s)"
+3841.0,B,TERMINAR,"EO: Q=-5.8 s=(1, 0, 1, 2) (g=40 s)"
+3847.5,A,TERMINAR,"EO: Q=-6.2 s=(1, 0, 1, 0) (g=16 s)"
+3857.0,B,TERMINAR,"NS: Q=-2.7 s=(0, 0, 0, 0) (g=10 s)"
+3867.5,A,TERMINAR,"NS: Q=-10.5 s=(0, 0, 2, 0) (g=14 s)"
+3885.5,C,TERMINAR,EO: escudo: verde máximo (g=60 s)

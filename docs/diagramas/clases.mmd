@@ -1,0 +1,102 @@
+classDiagram
+    direction LR
+    class Corredor {
+        <<ap.Model · entorno>>
+        +n: 3 intersecciones (A, B, C)
+        +tiempo: float
+        +carriles: dict (cruce, acceso)→[Vehiculo]
+        +pendientes: dict (cruce, acceso)→[t_llegada]
+        +semaforos: dict (cruce, acceso)→Semaforo
+        +detectores: AgentList
+        +controladores: [Controlador]
+        +crear_vehiculos()
+        +lider_de(carril, i) Vehiculo|Fantasma
+        +cruce_ocupado(cruce, eje) bool
+        +step()
+        +grabar_cuadro()
+    }
+    class Vehiculo {
+        <<ap.Agent · reactivo basado en modelos>>
+        +cruce, acceso, eje, origen
+        +x, v, a
+        +estado: circulando|desacelerando|detenido|esperando|cruzando
+        +espera, espera_cruce, t_llegada, t_salida
+        +acel_idm(brecha, v_lider)
+        +debe_parar() bool
+        +decidir(lider)
+        +mover(lider)
+        +pasar_a(cruce, acceso)
+    }
+    class Detector {
+        <<ap.Agent · sensor>>
+        +cruce, acceso, inicio, fin
+        +ocupado[], conteo[], salidas[]
+        +medir() mensaje(V, O, Q, espera, brecha, V_sal)
+    }
+    class Semaforo {
+        <<ap.Agent · actuador>>
+        +cruce, acceso, eje
+        +color: rojo|verde|intermitente|amarillo
+    }
+    class Controlador {
+        <<ap.Agent · deliberativo / aprende>>
+        +cruce, letra
+        +politica: fija|actuada|split|qlearning
+        +fase, t_fase
+        +buzon: mensajes de sus detectores
+        +avisos: mensajes de los vecinos
+        +verdes, ultimo_plan, q (tabla Q compartida)
+        +recibir(mensaje)
+        +recibir_aviso(acceso, aviso)
+        +aviso_para(acceso) mensaje(V_sal, Q, D)
+        +demanda(eje) D
+        +step()
+        +paso_rl(eje)
+        +plan_split()
+        +mandar_colores()
+    }
+    class DemoSEMEX {
+        <<Unity MonoBehaviour>>
+        +escenario, politica, foco, vista, t
+        +Cargar()
+        +OnGUI()
+    }
+    class Corredor3D {
+        <<Unity MonoBehaviour>>
+        +datos: Replay
+        +Centro(c)
+        +Actualizar(t)
+    }
+    class Coche3D
+    class Replay {
+        <<JSON>>
+        +n_cruces, separacion, desfase
+        +cuadros: Cuadro[]
+    }
+    class Cuadro {
+        <<JSON>>
+        +ids, cru, acc, x, est
+        +cr: EstadoCruce[]
+    }
+    class EstadoCruce {
+        <<JSON>>
+        +luz, det, V, O, Q, D
+        +fase, intervalo, dec, motivo
+        +verdes, aviso, perm
+    }
+    Corredor "1" *-- "0..*" Vehiculo
+    Corredor "1" *-- "4 por cruce" Detector
+    Corredor "1" *-- "4 por cruce" Semaforo
+    Corredor "1" *-- "1 por cruce" Controlador
+    Detector ..> Controlador : INFORM(V, O, Q, V_sal)
+    Controlador ..> Controlador : AVISO(V_sal, Q, D) al vecino
+    Controlador ..> Semaforo : color
+    Vehiculo ..> Semaforo : percibe
+    Vehiculo ..> Vehiculo : percibe al líder (aunque esté en el siguiente cruce)
+    Detector ..> Vehiculo : mide
+    Corredor ..> Replay : exporta JSON
+    DemoSEMEX "1" *-- "2" Corredor3D
+    Corredor3D o-- Replay
+    Replay *-- Cuadro
+    Cuadro *-- EstadoCruce
+    Corredor3D "1" *-- "0..*" Coche3D

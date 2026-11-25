@@ -1,0 +1,25 @@
+stateDiagram-v2
+    direction LR
+    state "Controlador (ciclo de fases)" as ctl {
+        [*] --> NS_verde
+        NS_verde --> NS_intermitente: fin del verde (g_min ≤ g ≤ g_max)
+        NS_intermitente --> NS_amarillo: 3 s
+        NS_amarillo --> todo_rojo_1: 3 s
+        todo_rojo_1 --> EO_verde: 3 s
+        EO_verde --> EO_intermitente: fin del verde (g_min ≤ g ≤ g_max)
+        EO_intermitente --> EO_amarillo: 3 s
+        EO_amarillo --> todo_rojo_2: 3 s
+        todo_rojo_2 --> NS_verde: 3 s
+        note right of EO_verde: el ciclo se cuenta desde aquí;\nB empieza 40 s después que A\n(split solo cambia el plan aquí)
+    }
+    state "Vehículo" as veh {
+        [*] --> circulando
+        circulando --> desacelerando: líder cerca o luz roja/amarilla
+        desacelerando --> detenido: v ≤ 1 m/s por el semáforo
+        desacelerando --> esperando: v ≤ 1 m/s por el de enfrente
+        detenido --> circulando: verde y espacio libre
+        esperando --> circulando: el de enfrente avanza
+        circulando --> cruzando: pasa la línea de alto
+        cruzando --> circulando: entra a la siguiente intersección
+        cruzando --> [*]: sale del corredor
+    }
