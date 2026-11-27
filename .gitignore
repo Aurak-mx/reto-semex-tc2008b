@@ -1,15 +1,42 @@
+# Python
 .venv/
+venv/
 __pycache__/
-.DS_Store
-unity/InterseccionSEMEX/Library/
-unity/InterseccionSEMEX/Temp/
-unity/InterseccionSEMEX/Logs/
-unity/InterseccionSEMEX/UserSettings/
-unity/InterseccionSEMEX/obj/
-unity/*.log
-unity/Build/
-docs/diagramas/pp.json
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Unity (generados al abrir el proyecto)
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+[Mm]emoryCaptures/
 *.csproj
+*.sln
 *.slnx
+*.unityproj
+*.pidb
+*.suo
+*.user
+*.userprefs
+*.booproj
+*.tmp
+*.apk
+*.aab
+unity/*.log
+
+# Secretos
+.env
+.env.*
+*.pem
+*.key
+
+# Varios
+.DS_Store
 ~$*
+docs/diagramas/pp.json
 resultados/replays/

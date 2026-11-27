@@ -6,7 +6,10 @@
 // Los datos vienen de los JSON que deja Python en StreamingAssets (integración fuera de línea).
 //
 // Controles: 1-5 escenario (5 = guion SEMEX) | Q/W/E política de abajo | Tab intersección en foco
-//            V vista | Espacio pausa | + / - velocidad | flechas ±60 s | rueda zoom | R reiniciar
+//            V vista fija | Espacio pausa | + / - velocidad | flechas ±60 s | R reiniciar
+// Cámara libre (las dos bandas se mueven igual):
+//   arrastrar = girar alrededor de lo que se ve al centro | Shift o botón de en medio + arrastrar = mover
+//   rueda = acercar / alejar | clic derecho (u Option) + arrastrar = voltear a ver, y con WASD / Q E = volar
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -15,6 +18,9 @@ public class DemoSEMEX : MonoBehaviour
 {
     public Material baseLit;
     public Material baseUnlit;
+    // los arma el script del Editor y quedan en la escena
+    public Corredor3D arriba, abajo;
+    public Camera camArriba, camAbajo;
 
     static readonly string[] ESCENARIOS = { "baja", "media", "alta", "alta_balanceada", "guion_semex" };
     static readonly string[] NOMBRE_ESC = { "Baja", "Media", "Alta (pico)", "Alta balanc.", "Guion SEMEX" };
@@ -30,12 +36,16 @@ public class DemoSEMEX : MonoBehaviour
     float t = 1;
     bool pausa;
     Paleta paleta;
-    Corredor3D arriba, abajo;
-    Camera camArriba, camAbajo;
     Texture2D pixel;
     GUIStyle chico, normal, titulo, grande;
     readonly Dictionary<string, Replay> cache = new();
     Vector2 pantalla;
+
+    // pose de la cámara, relativa al origen de cada corredor (así las dos bandas ven lo mismo)
+    Vector3 camPos;
+    float yaw, pitch, fov = 40;
+    Vector2 mouseAntes;
+    int arrastre = -1;   // -1 nada, 0 girar alrededor, 1 voltear/volar, 2 mover
 
     // modo captura (para evidencias): -captura ruta.png -escenario 2 -politica 1 -t 600 -vista 0 -foco 0
     string rutaCaptura;
@@ -51,10 +61,11 @@ public class DemoSEMEX : MonoBehaviour
         pixel = new Texture2D(1, 1);
         pixel.SetPixel(0, 0, Color.white);
         pixel.Apply();
-        camArriba = CrearCamara("Cámara fija");
-        camAbajo = CrearCamara("Cámara adaptativa");
+        if (camArriba == null) camArriba = CrearCamara("Cámara fija");
+        if (camAbajo == null) camAbajo = CrearCamara("Cámara adaptativa");
         LeerArgumentos();
         Cargar();
+        PonerVista();
     }
 
     void LeerArgumentos()
@@ -80,7 +91,7 @@ public class DemoSEMEX : MonoBehaviour
         }
     }
 
-    Camera CrearCamara(string nombre)
+    public static Camera CrearCamara(string nombre)
     {
         var go = new GameObject(nombre);
         var cam = go.AddComponent<Camera>();
@@ -99,61 +110,153 @@ public class DemoSEMEX : MonoBehaviour
         return r;
     }
 
+    // cambia de escenario o de política sin mover la cámara: los corredores de la escena
+    // solo cambian de datos y de coches
     void Cargar()
     {
-        if (arriba != null) Destroy(arriba.gameObject);
-        if (abajo != null) Destroy(abajo.gameObject);
         var e = ESCENARIOS[escenario];
-        arriba = Corredor3D.Crear("Corredor (fija)", Leer(e + "_fija"), Vector3.zero, paleta, camArriba);
-        abajo = Corredor3D.Crear("Corredor (adaptativa)", Leer(e + "_" + POLITICAS[politica]), new Vector3(0, 0, 2000), paleta, camAbajo);
+        var fija = Leer(e + "_fija");
+        var adaptativa = Leer(e + "_" + POLITICAS[politica]);
+        if (arriba == null) arriba = Corredor3D.Crear("Corredor (fija)", fija, Vector3.zero, paleta);
+        if (abajo == null) abajo = Corredor3D.Crear("Corredor (adaptativa)", adaptativa, new Vector3(0, 0, 2000), paleta);
+        arriba.Usar(fija, paleta, camArriba);
+        abajo.Usar(adaptativa, paleta, camAbajo);
         foco = Mathf.Clamp(foco, 0, arriba.N - 1);
-        PonerCamaras();
     }
 
+    // la interfaz se dibuja en una pantalla "virtual" de 1600 x 900 que se escala a la ventana
+    static float Escala => Mathf.Max(0.3f, Mathf.Min(Screen.width / 1600f, Screen.height / 900f));
+    static float AnchoV => Screen.width / Escala;
+    static float AltoV => Screen.height / Escala;
     // las dos bandas: arriba la fija, abajo la adaptativa
-    float AltoBanda => (Screen.height - BARRA) / 2f;
+    static float AltoBanda => (AltoV - BARRA) / 2f;
 
-    void PonerCamaras()
+    void PonerBandas()
     {
-        float h = Screen.height, bh = AltoBanda;
-        camArriba.rect = new Rect(0, bh / h, 1, bh / h);
-        camAbajo.rect = new Rect(0, 0, 1, bh / h);
+        float f = AltoBanda / AltoV;
+        camArriba.rect = new Rect(0, f, 1, f);
+        camAbajo.rect = new Rect(0, 0, 1, f);
         pantalla = new Vector2(Screen.width, Screen.height);
+    }
+
+    // vistas fijas (tecla V y Tab); la cámara libre parte de aquí
+    void PonerVista()
+    {
+        Vector3 centro = (vista < 2 ? arriba.CentroCorredor : arriba.Centro(foco)) - arriba.transform.position;
+        Vector3 pos, mira;
+        switch (vista)
+        {
+            case 0: pos = new(0, 150, -175); mira = new(0, 0, -10); fov = 36; break;
+            case 1: pos = new(0, 430, -1); mira = new(0, 0, 0); fov = 30; break;
+            case 2: pos = new(-10, 62, -92); mira = new(-5, 0, -12); fov = 42; break;
+            default: pos = new(-75, 9, -7); mira = new(10, 0, 0); fov = 50; break;   // sobre García Roel, viendo hacia el cruce
+        }
+        camPos = centro + pos;
+        var ang = Quaternion.LookRotation(centro + mira - camPos).eulerAngles;
+        yaw = ang.y;
+        pitch = ang.x > 180 ? ang.x - 360 : ang.x;
+        PonerBandas();
+        AplicarCamara();
+    }
+
+    void AplicarCamara()
+    {
+        var rot = Quaternion.Euler(pitch, yaw, 0);
         foreach (var (cam, c) in new[] { (camArriba, arriba), (camAbajo, abajo) })
         {
-            Vector3 centro = vista < 2 ? c.CentroCorredor : c.Centro(foco);
-            Vector3 pos, mira;
-            switch (vista)
-            {
-                case 0: pos = new(0, 210, -250); mira = new(0, 0, -15); cam.fieldOfView = 32; break;
-                case 1: pos = new(0, 430, -1); mira = new(0, 0, 0); cam.fieldOfView = 30; break;
-                case 2: pos = new(-10, 62, -92); mira = new(-5, 0, -12); cam.fieldOfView = 42; break;
-                default: pos = new(-75, 9, -7); mira = new(10, 0, 0); cam.fieldOfView = 50; break;   // sobre García Roel, viendo hacia el cruce
-            }
-            cam.transform.position = centro + pos;
-            cam.transform.LookAt(centro + mira);
+            cam.transform.SetPositionAndRotation(c.transform.position + camPos, rot);
+            cam.fieldOfView = fov;
         }
+    }
+
+    // punto del piso que se ve al centro de la pantalla (alrededor de él se gira)
+    Vector3 Pivote()
+    {
+        var f = Quaternion.Euler(pitch, yaw, 0) * Vector3.forward;
+        if (f.y < -0.05f) return camPos + f * (camPos.y / -f.y);
+        return camPos + f * 120;
+    }
+
+    void CamaraLibre()
+    {
+        Vector2 m = Input.mousePosition;
+        Vector2 d = m - mouseAntes;
+        mouseAntes = m;
+        bool enBarra = Screen.height - m.y < BARRA * Escala;
+        bool alt = Input.GetKey(KeyCode.LeftAlt) || Input.GetKey(KeyCode.RightAlt);
+        bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+        bool cmd = Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand);
+
+        if (!enBarra)
+        {
+            if (Input.GetMouseButtonDown(0)) arrastre = alt ? 1 : shift || cmd ? 2 : 0;
+            if (Input.GetMouseButtonDown(1)) arrastre = 1;
+            if (Input.GetMouseButtonDown(2)) arrastre = 2;
+        }
+        if (!Input.GetMouseButton(0) && !Input.GetMouseButton(1) && !Input.GetMouseButton(2)) arrastre = -1;
+
+        var rot = Quaternion.Euler(pitch, yaw, 0);
+        d /= Escala;   // mismo movimiento en pantallas retina y normales
+        if (arrastre == 0)
+        {
+            // girar alrededor del punto que se ve al centro
+            var piv = Pivote();
+            float dist = Vector3.Distance(camPos, piv);
+            yaw += d.x * 0.25f;
+            pitch = Mathf.Clamp(pitch - d.y * 0.25f, 3, 89);
+            camPos = piv - Quaternion.Euler(pitch, yaw, 0) * Vector3.forward * dist;
+        }
+        else if (arrastre == 1)
+        {
+            // voltear a ver (primera persona) y volar con WASD / Q E
+            yaw += d.x * 0.2f;
+            pitch = Mathf.Clamp(pitch - d.y * 0.2f, -89, 89);
+            rot = Quaternion.Euler(pitch, yaw, 0);
+            Vector3 mov = Vector3.zero;
+            if (Input.GetKey(KeyCode.W)) mov += rot * Vector3.forward;
+            if (Input.GetKey(KeyCode.S)) mov -= rot * Vector3.forward;
+            if (Input.GetKey(KeyCode.D)) mov += rot * Vector3.right;
+            if (Input.GetKey(KeyCode.A)) mov -= rot * Vector3.right;
+            if (Input.GetKey(KeyCode.E)) mov += Vector3.up;
+            if (Input.GetKey(KeyCode.Q)) mov -= Vector3.up;
+            camPos += mov * (shift ? 120 : 35) * Time.unscaledDeltaTime;
+        }
+        else if (arrastre == 2)
+        {
+            // mover la cámara de lado y hacia arriba/abajo (más rápido entre más lejos)
+            float k = Mathf.Max(8f, Vector3.Distance(camPos, Pivote())) * 0.0025f;
+            camPos -= (rot * Vector3.right * d.x + rot * Vector3.up * d.y) * k;
+        }
+
+        float rueda = Mathf.Clamp(Input.mouseScrollDelta.y, -5, 5);
+        if (rueda != 0 && !enBarra)
+        {
+            // acercarse hacia lo que se ve al centro (sin atravesar el piso)
+            float dist = Vector3.Distance(camPos, Pivote());
+            camPos += rot * Vector3.forward * rueda * Mathf.Clamp(dist * 0.1f, 1f, 60f);
+        }
+        camPos.y = Mathf.Max(camPos.y, 1.2f);
+        AplicarCamara();
     }
 
     void Update()
     {
         for (int k = 0; k < 5; k++)
             if (Input.GetKeyDown(KeyCode.Alpha1 + k)) { escenario = k; Cargar(); }
-        if (Input.GetKeyDown(KeyCode.Q)) { politica = 0; Cargar(); }
-        if (Input.GetKeyDown(KeyCode.W)) { politica = 1; Cargar(); }
-        if (Input.GetKeyDown(KeyCode.E)) { politica = 2; Cargar(); }
-        if (Input.GetKeyDown(KeyCode.Tab)) { foco = (foco + 1) % arriba.N; PonerCamaras(); }
+        bool volando = arrastre == 1;   // con clic derecho, Q/W/E mueven la cámara en vez de cambiar política
+        if (!volando && Input.GetKeyDown(KeyCode.Q)) { politica = 0; Cargar(); }
+        if (!volando && Input.GetKeyDown(KeyCode.W)) { politica = 1; Cargar(); }
+        if (!volando && Input.GetKeyDown(KeyCode.E)) { politica = 2; Cargar(); }
+        if (Input.GetKeyDown(KeyCode.Tab)) { foco = (foco + 1) % arriba.N; PonerVista(); }
         if (Input.GetKeyDown(KeyCode.Space)) pausa = !pausa;
         if (Input.GetKeyDown(KeyCode.R)) t = 1;
-        if (Input.GetKeyDown(KeyCode.V)) { vista = (vista + 1) % VISTAS.Length; PonerCamaras(); }
+        if (Input.GetKeyDown(KeyCode.V)) { vista = (vista + 1) % VISTAS.Length; PonerVista(); }
         if (Input.GetKeyDown(KeyCode.Equals) || Input.GetKeyDown(KeyCode.KeypadPlus)) vel = Mathf.Min(vel + 1, VELOCIDADES.Length - 1);
         if (Input.GetKeyDown(KeyCode.Minus) || Input.GetKeyDown(KeyCode.KeypadMinus)) vel = Mathf.Max(vel - 1, 0);
         if (Input.GetKeyDown(KeyCode.RightArrow)) t += 60;
         if (Input.GetKeyDown(KeyCode.LeftArrow)) t = Mathf.Max(1, t - 60);
-        float zoom = Input.mouseScrollDelta.y;
-        if (zoom != 0)
-            foreach (var cam in new[] { camArriba, camAbajo }) cam.fieldOfView = Mathf.Clamp(cam.fieldOfView - zoom * 2, 10, 80);
-        if (pantalla.x != Screen.width || pantalla.y != Screen.height) PonerCamaras();
+        if (rutaCaptura == null && carpetaVideo == null) CamaraLibre();
+        if (pantalla.x != Screen.width || pantalla.y != Screen.height) PonerBandas();
 
         if (!pausa) t += Time.deltaTime * VELOCIDADES[vel];
         t = Mathf.Clamp(t, 1, Mathf.Min(arriba.NumCuadros, abajo.NumCuadros));
@@ -197,7 +300,8 @@ public class DemoSEMEX : MonoBehaviour
     void OnGUI()
     {
         Estilos();
-        float w = Screen.width, h = Screen.height, bh = AltoBanda;
+        GUI.matrix = Matrix4x4.Scale(new Vector3(Escala, Escala, 1));
+        float w = AnchoV, bh = AltoBanda;
 
         // barra superior: dos renglones
         Caja(new Rect(0, 0, w, BARRA), new Color(0, 0, 0, 0.8f));
@@ -211,8 +315,8 @@ public class DemoSEMEX : MonoBehaviour
         for (int k = 0; k < 3; k++)
             if (GUI.Toggle(new Rect(bx + k * 122, 36, 118, 24), politica == k, $"{"QWE"[k]} {NOMBRE_POL[k]}", "Button") && politica != k) { politica = k; Cargar(); }
         bx += 3 * 122 + 16;
-        if (GUI.Button(new Rect(bx, 36, 150, 24), $"Tab foco: {Corredor3D.LETRAS[foco]}")) { foco = (foco + 1) % arriba.N; PonerCamaras(); }
-        if (GUI.Button(new Rect(bx + 156, 36, 150, 24), $"V vista: {VISTAS[vista]}")) { vista = (vista + 1) % VISTAS.Length; PonerCamaras(); }
+        if (GUI.Button(new Rect(bx, 36, 150, 24), $"Tab foco: {Corredor3D.LETRAS[foco]}")) { foco = (foco + 1) % arriba.N; PonerVista(); }
+        if (GUI.Button(new Rect(bx + 156, 36, 150, 24), $"V vista: {VISTAS[vista]}")) { vista = (vista + 1) % VISTAS.Length; PonerVista(); }
         if (GUI.Button(new Rect(w - 60, 36, 50, 24), pausa ? "▶" : "⏸")) pausa = !pausa;
 
         Banda(arriba, new Rect(0, BARRA, w, bh));
@@ -226,6 +330,19 @@ public class DemoSEMEX : MonoBehaviour
         {
             Caja(new Rect(lx, ly + k * 18 + 3, 10, 10), Coche3D.ColorEstado[k]);
             GUI.Label(new Rect(lx + 16, ly + k * 18 - 1, 110, 18), ESTADOS[k], chico);
+        }
+
+        // ayuda de la cámara libre (a la izquierda de la leyenda)
+        if (rutaCaptura == null && carpetaVideo == null)
+        {
+            var ayuda = new Rect(lx - 6 - 296, ly - 4, 290, 5 * 18 + 8);
+            Caja(ayuda, new Color(0, 0, 0, 0.55f));
+            GUI.Label(new Rect(ayuda.x + 8, ayuda.y + 3, 280, 92),
+                "<b>Cámara libre</b>\n" +
+                "Arrastrar: girar alrededor\n" +
+                "Shift + arrastrar: mover   ·   Rueda: acercar\n" +
+                "Clic der. (u Option) + arrastrar: voltear\n" +
+                "   … y WASD / Q E para volar   ·   V: vista fija", chico);
         }
     }
 

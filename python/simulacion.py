@@ -74,7 +74,7 @@ PARAMETROS = {
     "duracion": 3600,        # s que se miden
     "calentamiento": 300,    # s antes de medir (para que se formen filas)
     "seed": 0,
-    "politica": "fija",      # fija | actuada | split | qlearning
+    "politica": "fija",      # fija | actuada | actuada_perm | split | qlearning
     "n_cruces": 3,           # intersecciones en línea sobre García Roel
     "demanda": None,         # lista con un dict de veh/h por intersección (ver ESCENARIOS)
 
@@ -127,6 +127,9 @@ PARAMETROS = {
     "regla_split": "objetivo",   # objetivo (por umbral) | incremental (versión de la revisión 2)
     "D_split": 2.5,          # la fase más cargada debe rebasar este umbral para cambiar el plan
     "tolerancia_split": 6,   # s: si el reparto ya está a menos de esto del objetivo, no se toca
+
+    # política B' (actuada con permanencia)
+    "ciclos_perm": 2,        # ciclos completos que se mantiene una decisión antes de volver a evaluar
 
     # política D (Q-Learning)
     "periodo_rl": 2,         # s entre decisiones del agente
@@ -535,6 +538,10 @@ class Controlador(ap.Agent):
         self.D_acum = {"NS": [], "EO": []}
         self.verdes_dados = []    # (eje, duración del verde, cuándo empezó) para revisar g_min y g_max
         self.eventos = []
+        # B' (actuada con permanencia)
+        self.verdes_ciclo = {}    # verdes que se dieron en el ciclo actual
+        self.plan_perm = {"NS": p.verde_fijo, "EO": p.verde_fijo}
+        self.retener = 0          # ciclos que faltan con el plan fijado (0 = este ciclo decide)
         # Q-Learning
         self.q = p.q_tabla if p.q_tabla is not None else tabla_q_vacia()
         self.s_prev = None
@@ -586,7 +593,25 @@ class Controlador(ap.Agent):
             return p.verde_fijo - p.intermitente
         if self.politica == "split":
             return self.verdes[eje] - p.intermitente
+        if self.politica == "actuada_perm" and self.retener > 0:
+            return self.plan_perm[eje] - p.intermitente
         return None  # actuada y qlearning: se decide durante el verde
+
+    def nuevo_ciclo_perm(self):
+        # B' (actuada con permanencia): un ciclo decide con la regla actuada y los
+        # siguientes `ciclos_perm` ciclos repiten esos verdes sin cambiarlos.
+        # Es lo que pidió SEMEX: ya que se tomó una decisión, se mantiene al menos
+        # 1 o 2 ciclos completos antes de volver a evaluar.
+        p = self.p
+        if self.retener > 0:
+            self.retener -= 1
+            if self.retener == 0:
+                self.registrar("EVALUAR", "terminó la permanencia: este ciclo decide con la regla actuada")
+        elif len(self.verdes_ciclo) == 2:
+            self.plan_perm = {e: int(round(g)) for e, g in self.verdes_ciclo.items()}
+            self.retener = p.ciclos_perm
+            self.registrar("FIJAR", f"NS {self.plan_perm['NS']} s, EO {self.plan_perm['EO']} s por {p.ciclos_perm} ciclos")
+        self.verdes_ciclo = {}
 
     def step(self):
         p = self.p
@@ -602,7 +627,11 @@ class Controlador(ap.Agent):
         cambiar = False
         if intervalo == "verde" and self.politica == "qlearning":
             cambiar = self.paso_rl(eje)
-        elif intervalo == "verde" and self.politica == "actuada":
+        elif intervalo == "verde" and self.politica == "actuada_perm" and self.retener > 0:
+            cambiar = self.t_fase >= self.duracion(intervalo, eje)
+            self.decision = "MANTENER"
+            self.motivo = f"permanencia: verde de {self.plan_perm[eje]} s ({self.retener} ciclos más)"
+        elif intervalo == "verde" and self.politica in ["actuada", "actuada_perm"]:
             g = self.t_fase + p.intermitente
             mia = [m for m in self.buzon.values() if m["eje"] == eje]
             brecha = min(m["brecha"] for m in mia)
@@ -617,9 +646,12 @@ class Controlador(ap.Agent):
         if cambiar:
             if intervalo == "verde":
                 self.verdes_dados.append((eje, self.t_fase + p.intermitente, self.model.tiempo - self.t_fase))
+                self.verdes_ciclo[eje] = self.t_fase + p.intermitente
             self.fase = (self.fase + 1) % len(FASES)
             self.t_fase = 0.0
             nuevo_eje, nuevo_intervalo = FASES[self.fase]
+            if self.politica == "actuada_perm" and self.fase == INICIO_EO:
+                self.nuevo_ciclo_perm()
             # la política split solo cambia el plan al iniciar un ciclo (en el verde
             # de García Roel), así el ciclo dura siempre lo mismo y no se pierde el desfase
             if self.politica == "split" and self.fase == INICIO_EO:
@@ -910,6 +942,7 @@ class Corredor(ap.Model):
                 "D": [round(demanda_acceso(m, self.p), 2) for m in msgs],
                 "det": [d.ocupado_ahora for d in self.detectores if d.cruce == c],
                 "verdes": [ctrl.verdes["NS"], ctrl.verdes["EO"]] if ctrl.politica == "split" else
+                          [ctrl.plan_perm["NS"], ctrl.plan_perm["EO"]] if ctrl.politica == "actuada_perm" and ctrl.retener > 0 else
                           [self.p.verde_fijo, self.p.verde_fijo] if ctrl.politica == "fija" else [0, 0],
                 "aviso": round(max([v["D"] for v in ctrl.avisos.values()], default=0), 2),
                 # segundos que faltan para que el split pueda volver a cambiar el plan (-1: no aplica)
@@ -1065,4 +1098,5 @@ GUION = [
 PARAMETROS_GUION = {"calentamiento": 0, "duracion": 1800, "permanencia": 160}
 
 POLITICAS = {"fija": "A. Tiempos fijos", "actuada": "B. Adaptativa actuada",
+             "actuada_perm": "B'. Actuada con permanencia",
              "split": "C. Split coordinado", "qlearning": "D. Q-Learning"}

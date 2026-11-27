@@ -116,3 +116,14 @@ def test_el_controlador_recibe_el_aviso_del_vecino():
     assert set(m.controladores[1].avisos) == {"Oeste", "Este"}
     assert set(m.controladores[2].avisos) == {"Oeste"}
     assert m.controladores[1].avisos["Oeste"]["desde"] == "A"
+
+
+def test_actuada_con_permanencia_mantiene_la_decision_2_ciclos():
+    # B': un ciclo decide con la regla actuada y los 2 siguientes repiten esos verdes
+    m = sim.correr(dict(sim.PARAMETROS, politica="actuada_perm", demanda=sim.ESCENARIOS["Alta"],
+                        seed=0, duracion=1200, calentamiento=0))
+    for ctrl in m.controladores:
+        assert any(e[2] == "FIJAR" for e in ctrl.eventos)
+        eo = [g for eje, g, _ in ctrl.verdes_dados if eje == "EO"]
+        # el ciclo que decide y los 2 que repiten dan el mismo verde (± 1 s por redondeo)
+        assert any(abs(eo[k] - eo[k + 1]) <= 1 and eo[k + 1] == eo[k + 2] for k in range(len(eo) - 2)), (ctrl.letra, eo)

@@ -18,10 +18,34 @@ La simulación compara una política de **tiempos fijos** contra **tres polític
 - **B. Actuada:** usa reglas con el indicador de demanda; decide en cada paso.
 - **C. Split coordinado (nuestra propuesta, heurística):** ciclo fijo de 80 s con desfase de 40 s entre intersecciones, permanencia mínima de 5 min, cambia el reparto solo si una fase rebasa el umbral, y cada controlador usa el **aviso** del vecino (lo que le va a mandar).
 - **D. Q-Learning (aprendizaje):** aprende con recompensas y castigos; los 3 controladores comparten la tabla Q.
+- **B'. Actuada con permanencia:** la misma regla de B, pero ya que decide mantiene esos verdes 2 ciclos completos antes de volver a evaluar (lo que pidió SEMEX en la revisión del avance).
 
 La lógica de los agentes corre en Python (AgentPy). Unity reproduce cada corrida en 3D: arriba la política fija y abajo la adaptativa, con las mismas llegadas.
 
 ![Unity](docs/capturas/unity_alta.png)
+
+## Para el equipo (empieza aquí)
+
+**Equipo:** Marcelo Guillé, Bruno, Christopher Evans, Daniel Mendoza y Mauricio.
+
+**Qué es:** simulación multiagente (Python + AgentPy) de 3 semáforos coordinados sobre Av. García Roel con los aforos de SEMEX, y su visualización en 3D en Unity.
+
+**Correr la simulación**
+- En Colab: sube `python/Reto_SEMEX_Corredor_COMPLETO.ipynb` (trae todo el código en celdas) y dale *Ejecutar todo*.
+- En tu compu: ver [Instalación](#instalación-desde-cero) y luego `cd python && python -m pytest -q && python experimentos.py --rapido`.
+
+**Abrir Unity:** instala **Unity 6000.6.8f1** en Unity Hub → *Add project from disk* → `unity/InterseccionSEMEX` → abre `Assets/Scenes/Interseccion.unity` → Play. La primera vez tarda (Unity regenera `Library/`, que no se sube).
+Los replays de las corridas ya vienen en `Assets/StreamingAssets/`.
+
+**Cómo colaborar**
+1. Acepta la invitación que te llega por correo / en github.com/notifications.
+2. `git clone <url-del-repo>` (una sola vez).
+3. Antes de trabajar: `git checkout main && git pull`.
+4. Crea tu rama: `git checkout -b tu-nombre/lo-que-haces`.
+5. `git add .` → `git commit -m "qué cambiaste"` → `git push -u origin tu-nombre/lo-que-haces`.
+6. En GitHub abre un **Pull Request** hacia `main`; alguien más lo revisa y le da *Merge*.
+
+Reglas: no trabajen directo en `main`; en Unity no editen la misma escena dos personas a la vez (avisen en el grupo); no suban `Library/`, `Build/` ni videos de más de 50 MB.
 
 ## Estructura
 
@@ -42,7 +66,7 @@ material/             aforos SEMEX de 15 min y croquis (datos de entrada)
 
 ## Instalación desde cero
 
-Requisitos: Python 3.10 o más nuevo, y Unity 6 (6000.x) instalado con Unity Hub. Para correr la app ya compilada en macOS no hace falta Unity.
+Requisitos: Python 3.10 o más nuevo, y Unity **6000.6.8f1** instalado con Unity Hub.
 
 ```bash
 git clone <url-del-repo> reto-semex && cd reto-semex
@@ -91,7 +115,7 @@ m = sim.correr(dict(sim.PARAMETROS, politica="split", demanda=sim.ESCENARIOS["Al
 
 ### 2. Visualización (Unity)
 
-**Opción A: app compilada (macOS).** Abre `unity/Build/InterseccionSEMEX.app`. Si macOS la bloquea por no estar firmada, usa clic derecho → Abrir.
+**Opción A: app compilada (macOS).** La app (`unity/Build/`) no se sube al repo; se genera con el comando de abajo. Si macOS la bloquea por no estar firmada, usa clic derecho → Abrir.
 
 **Opción B: Editor.** En Unity Hub elige *Add project from disk*, selecciona `unity/InterseccionSEMEX`, abre `Assets/Scenes/Interseccion.unity` y presiona Play.
 Si la escena no existe, el menú **SEMEX → 1. Construir escena** la crea.

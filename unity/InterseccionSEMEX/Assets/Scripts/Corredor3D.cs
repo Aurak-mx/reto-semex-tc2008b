@@ -1,5 +1,8 @@
 // Dibuja el corredor García Roel (N intersecciones en línea de oeste a este) y
 // reproduce un Replay de Python.
+// Las calles, semáforos, detectores y edificios los arma el script del Editor
+// (menú SEMEX) y quedan guardados en la escena: se ven y se pueden mover en Edit mode.
+// En Play solo se crean los coches, a partir del JSON.
 // Relación datos -> objetos visuales:
 //   cru + acc + x de cada vehículo -> posición y rotación de un Coche3D (interpolado entre segundos;
 //                                     cuando pasa de una intersección a la siguiente se convierte la x)
@@ -26,43 +29,60 @@ public class Corredor3D : MonoBehaviour
     public static readonly string LETRAS = "ABCDEFGH";
     const float CARRIL = 3.5f;
 
-    public Replay datos;
-    public Camera camara;
-    public int visibles, totales;   // para mostrar el View Frustum Culling
-    public int N => datos.n_cruces;
+    [System.NonSerialized] public Replay datos;   // no se guarda en la escena (es muy grande)
+    [System.NonSerialized] public Camera camara;
+    [System.NonSerialized] public int visibles, totales;   // para mostrar el View Frustum Culling
+
+    // geometría guardada en la escena (la misma en todos los escenarios)
+    [SerializeField] int n;
+    [SerializeField] float L, W, sep;
+    [SerializeField] Renderer[] focos;          // [cruce * 12 + acceso * 3 + foco] foco: rojo, amarillo, verde
+    [SerializeField] Renderer[] detectores;     // [cruce * 4 + acceso]
+    [SerializeField] TextMesh[] nombres;        // nombre de la calle y su demanda [cruce * 4 + acceso]
+
+    public int N => n;
+    float Mitad => W / 2 + L;
 
     Paleta paleta;
-    float L, W, mitad, sep;
     readonly Dictionary<int, Coche3D> activos = new();
     readonly Stack<Coche3D> libres = new();
-    Renderer[,,] focos;          // [cruce, acceso, foco] foco: rojo, amarillo, verde
-    Renderer[,] detectores;      // [cruce, acceso]
     int cuadroIdx = -1;
     readonly Dictionary<int, int> siguiente = new();
 
-    public static Corredor3D Crear(string nombre, Replay datos, Vector3 origen, Paleta paleta, Camera camara)
+    // por si la escena no trae el corredor: lo arma en Play
+    public static Corredor3D Crear(string nombre, Replay datos, Vector3 origen, Paleta paleta)
     {
         var go = new GameObject(nombre);
         go.transform.position = origen;
         var i = go.AddComponent<Corredor3D>();
-        i.datos = datos;
-        i.paleta = paleta;
-        i.camara = camara;
-        i.L = datos.largo_entrada;
-        i.W = datos.ancho_cruce;
-        i.sep = datos.separacion;
-        i.mitad = i.W / 2 + i.L;
-        i.focos = new Renderer[datos.n_cruces, 4, 3];
-        i.detectores = new Renderer[datos.n_cruces, 4];
-        i.Construir();
+        i.Construir(datos, paleta);
         return i;
+    }
+
+    // en Play: usar este replay (cambia letreros y quita los coches del escenario anterior)
+    public void Usar(Replay d, Paleta p, Camera cam)
+    {
+        if (d.n_cruces != n || d.separacion != sep)
+            Debug.LogWarning($"{name}: la escena se armó con otra geometría; vuelve a correr SEMEX/1. Construir escena");
+        datos = d;
+        paleta = p;
+        camara = cam;
+        cuadroIdx = -1;
+        foreach (var coche in activos.Values)
+        {
+            coche.raiz.SetActive(false);
+            coche.Reiniciar();
+            libres.Push(coche);
+        }
+        activos.Clear();
+        Letreros();
     }
 
     static Vector3 Derecha(Vector3 d) => new(d.z, 0, -d.x);
 
     public Vector3 Centro(int c) => transform.position + new Vector3(c * sep, 0, 0);
     public Vector3 CentroCorredor => transform.position + new Vector3((N - 1) * sep / 2, 0, 0);
-    public float Largo => (N - 1) * sep + 2 * mitad;
+    public float Largo => (N - 1) * sep + 2 * Mitad;
 
     // posición en el mundo de un punto a s metros del inicio del carril (intersección c, acceso a)
     Vector3 Punto(int c, int a, float s, float altura = 0)
@@ -74,7 +94,8 @@ public class Corredor3D : MonoBehaviour
     {
         var go = GameObject.CreatePrimitive(tipo);
         go.name = nombre;
-        Destroy(go.GetComponent<Collider>());
+        var col = go.GetComponent<Collider>();
+        if (Application.isPlaying) Destroy(col); else DestroyImmediate(col);
         go.transform.SetParent(transform, true);
         go.transform.position = centro;
         go.transform.localScale = escala;
@@ -99,17 +120,55 @@ public class Corredor3D : MonoBehaviour
         return tm;
     }
 
-    void Construir()
+    // nombre de la calle al inicio del carril (las de García Roel entre dos cruces dicen de dónde vienen)
+    void Letreros()
     {
-        var asfalto = paleta.Lit(new Color(0.22f, 0.22f, 0.24f));
-        var banqueta = paleta.Lit(new Color(0.62f, 0.62f, 0.6f));
-        var blanco = paleta.Unlit(new Color(0.92f, 0.92f, 0.92f));
-        var amarillo = paleta.Unlit(new Color(0.95f, 0.78f, 0.1f));
-        float largoNS = 2 * mitad + 40;
+        for (int c = 0; c < N; c++)
+            for (int a = 0; a < 4; a++)
+            {
+                int k = c * 4 + a;
+                string origen = datos.demanda[k] < 0 ? $"llega de {LETRAS[a == 3 ? c - 1 : c + 1]}" : $"{datos.demanda[k]:0} veh/h";
+                nombres[k].text = $"{datos.calles[k]}  ({origen})";
+            }
+    }
+
+    // arma calles, semáforos, detectores y edificios (lo llama el script del Editor)
+    public void Construir(Replay d, Paleta p)
+    {
+        for (int k = transform.childCount - 1; k >= 0; k--)
+        {
+            var hijo = transform.GetChild(k).gameObject;
+            if (Application.isPlaying) Destroy(hijo); else DestroyImmediate(hijo);
+        }
+        datos = d;
+        paleta = p;
+        n = d.n_cruces;
+        L = d.largo_entrada;
+        W = d.ancho_cruce;
+        sep = d.separacion;
+        focos = new Renderer[n * 12];
+        detectores = new Renderer[n * 4];
+        nombres = new TextMesh[n * 4];
+
+        var asfalto = paleta.Lit(new Color(0.22f, 0.22f, 0.24f), "Asfalto");
+        var banqueta = paleta.Lit(new Color(0.62f, 0.62f, 0.6f), "Banqueta");
+        var blanco = paleta.Unlit(new Color(0.92f, 0.92f, 0.92f), "Pintura blanca");
+        var amarillo = paleta.Unlit(new Color(0.95f, 0.78f, 0.1f), "Pintura amarilla");
+        var detector = paleta.Unlit(new Color(0.1f, 0.25f, 0.45f), "Detector libre");
+        var poste = paleta.Lit(new Color(0.15f, 0.15f, 0.15f), "Poste");
+        var cajaMat = paleta.Lit(new Color(0.1f, 0.1f, 0.1f), "Caja semaforo");
+        var apagado = paleta.Unlit(new Color(0.05f, 0.05f, 0.05f), "Foco apagado");
+        var edificios = new Material[4];
+        for (int k = 0; k < 4; k++)
+        {
+            float gris = 0.58f + k * 0.08f;
+            edificios[k] = paleta.Lit(new Color(gris, gris * 0.97f, gris * 0.92f), "Edificio " + (k + 1));
+        }
+        float largoNS = 2 * Mitad + 40;
         float largoEO = Largo + 40;
         var mid = CentroCorredor;
 
-        Bloque("Pasto", mid + new Vector3(0, -0.06f, 0), new Vector3(largoEO + 120, 0.1f, largoNS + 120), paleta.Lit(new Color(0.42f, 0.55f, 0.36f)));
+        Bloque("Pasto", mid + new Vector3(0, -0.06f, 0), new Vector3(largoEO + 120, 0.1f, largoNS + 120), paleta.Lit(new Color(0.42f, 0.55f, 0.36f), "Pasto"));
         // García Roel: una sola calle a lo largo de todo el corredor
         Bloque("Banqueta García Roel", mid + new Vector3(0, -0.02f, 0), new Vector3(largoEO, 0.12f, 2 * CARRIL + 6), banqueta);
         Bloque("García Roel", mid + new Vector3(0, 0.02f, 0), new Vector3(largoEO, 0.1f, 2 * CARRIL), asfalto);
@@ -122,17 +181,20 @@ public class Corredor3D : MonoBehaviour
 
         for (int c = 0; c < N; c++)
         {
-            var p = Centro(c);
-            Bloque("Banqueta NS", p + new Vector3(0, -0.02f, 0), new Vector3(2 * CARRIL + 6, 0.12f, largoNS), banqueta);
-            Bloque("Calle NS", p + new Vector3(0, 0.02f, 0), new Vector3(2 * CARRIL, 0.1f, largoNS), asfalto);
-            Bloque("Cruce", p + new Vector3(0, 0.025f, 0), new Vector3(W, 0.1f, W), paleta.Lit(new Color(0.19f, 0.19f, 0.21f)));
-            for (float d = W / 2 + 2; d < mitad + 18; d += 6)
+            var pc = Centro(c);
+            var raiz = new GameObject($"Intersección {LETRAS[c]}").transform;
+            raiz.SetParent(transform, false);
+            raiz.position = pc;
+            Bloque("Banqueta NS", pc + new Vector3(0, -0.02f, 0), new Vector3(2 * CARRIL + 6, 0.12f, largoNS), banqueta);
+            Bloque("Calle NS", pc + new Vector3(0, 0.02f, 0), new Vector3(2 * CARRIL, 0.1f, largoNS), asfalto);
+            Bloque("Cruce", pc + new Vector3(0, 0.025f, 0), new Vector3(W, 0.1f, W), paleta.Lit(new Color(0.19f, 0.19f, 0.21f), "Cruce"));
+            for (float dd = W / 2 + 2; dd < Mitad + 18; dd += 6)
                 foreach (var s in new[] { 1f, -1f })
-                    Bloque("Línea", p + new Vector3(0, 0.08f, s * d), new Vector3(0.15f, 0.02f, 3f), amarillo);
+                    Bloque("Línea NS", pc + new Vector3(0, 0.08f, s * dd), new Vector3(0.15f, 0.02f, 3f), amarillo);
 
             // letra grande de la intersección, flotando sobre el cruce
-            Texto("Letra " + LETRAS[c], p + new Vector3(-16, 22, 16), Quaternion.Euler(20, 0, 0), LETRAS[c].ToString(), 2.2f, new Color(1f, 0.95f, 0.6f));
-            Texto("Nombre cruce " + LETRAS[c], p + new Vector3(0, 0.3f, -22), Quaternion.Euler(90, 0, 0), datos.cruces[c], 0.32f, new Color(1f, 0.95f, 0.6f));
+            Texto("Letra " + LETRAS[c], pc + new Vector3(-16, 22, 16), Quaternion.Euler(20, 0, 0), LETRAS[c].ToString(), 2.2f, new Color(1f, 0.95f, 0.6f));
+            Texto("Nombre cruce " + LETRAS[c], pc + new Vector3(0, 0.3f, -22), Quaternion.Euler(90, 0, 0), d.cruces[c], 0.32f, new Color(1f, 0.95f, 0.6f));
 
             for (int a = 0; a < 4; a++)
             {
@@ -140,55 +202,59 @@ public class Corredor3D : MonoBehaviour
                 var der = Derecha(dir);
                 int k = c * 4 + a;
                 // línea de alto
-                var alto = Bloque("Alto " + datos.accesos[a], Punto(c, a, L - 0.3f, 0.08f), Vector3.one, blanco);
+                var alto = Bloque("Alto " + d.accesos[a], Punto(c, a, L - 0.3f, 0.08f), Vector3.one, blanco);
                 alto.transform.rotation = Quaternion.LookRotation(dir);
                 alto.transform.localScale = new Vector3(CARRIL, 0.02f, 0.5f);
                 // paso peatonal (cebra) entre la banqueta y el cruce
                 for (int z = -3; z <= 3; z++)
                 {
-                    var cebra = Bloque("Cebra", p - dir * (W / 2 - 1.6f) + der * (z * 1.0f) + Vector3.up * 0.08f, Vector3.one, blanco);
+                    var cebra = Bloque("Cebra", pc - dir * (W / 2 - 1.6f) + der * (z * 1.0f) + Vector3.up * 0.08f, Vector3.one, blanco);
                     cebra.transform.rotation = Quaternion.LookRotation(dir);
                     cebra.transform.localScale = new Vector3(0.5f, 0.02f, 2.6f);
                 }
                 // detector de lazo
-                float s0 = L - datos.pos_detector - datos.largo_detector;
-                var det = Bloque("Detector " + datos.accesos[a], Punto(c, a, s0 + datos.largo_detector / 2, 0.09f), Vector3.one, paleta.Unlit(new Color(0.1f, 0.25f, 0.45f)));
+                float s0 = L - d.pos_detector - d.largo_detector;
+                var det = Bloque("Detector " + d.accesos[a], Punto(c, a, s0 + d.largo_detector / 2, 0.09f), Vector3.one, detector);
                 det.transform.rotation = Quaternion.LookRotation(dir);
-                det.transform.localScale = new Vector3(CARRIL - 0.6f, 0.02f, datos.largo_detector);
-                detectores[c, a] = det.GetComponent<Renderer>();
+                det.transform.localScale = new Vector3(CARRIL - 0.6f, 0.02f, d.largo_detector);
+                detectores[k] = det.GetComponent<Renderer>();
 
                 // semáforo: poste a la derecha de la línea de alto, viendo hacia los coches que llegan
                 var basePoste = Punto(c, a, L - 1f) + der * (CARRIL / 2 + 1.5f);
-                Bloque("Poste", basePoste + Vector3.up * 2.5f, new Vector3(0.25f, 5f, 0.25f), paleta.Lit(new Color(0.15f, 0.15f, 0.15f)), PrimitiveType.Cylinder)
-                    .transform.localScale = new Vector3(0.25f, 2.5f, 0.25f);
-                var caja = Bloque("Semáforo " + datos.accesos[a], basePoste + Vector3.up * 5.6f, Vector3.one, paleta.Lit(new Color(0.1f, 0.1f, 0.1f)));
+                Bloque("Poste", basePoste + Vector3.up * 2.5f, new Vector3(0.25f, 2.5f, 0.25f), poste, PrimitiveType.Cylinder);
+                var caja = Bloque("Semáforo " + d.accesos[a], basePoste + Vector3.up * 5.6f, Vector3.one, cajaMat);
                 caja.transform.rotation = Quaternion.LookRotation(-dir);
                 caja.transform.localScale = new Vector3(0.9f, 2.6f, 0.6f);
                 for (int f = 0; f < 3; f++)
                 {
-                    var foco = Bloque("Foco", basePoste + Vector3.up * (6.4f - f * 0.8f) - dir * 0.35f, Vector3.one * 0.6f, paleta.Unlit(Color.black), PrimitiveType.Sphere);
-                    focos[c, a, f] = foco.GetComponent<Renderer>();
+                    var foco = Bloque("Foco " + "RAV"[f], basePoste + Vector3.up * (6.4f - f * 0.8f) - dir * 0.35f, Vector3.one * 0.6f, apagado, PrimitiveType.Sphere);
+                    focos[k * 3 + f] = foco.GetComponent<Renderer>();
                 }
 
-                // nombre de la calle al inicio del carril (las de García Roel entre dos cruces dicen de dónde vienen)
-                string origen = datos.demanda[k] < 0 ? $"llega de {LETRAS[a == 3 ? c - 1 : c + 1]}" : $"{datos.demanda[k]:0} veh/h";
-                Texto("Nombre " + datos.accesos[a], Punto(c, a, L - 45, 0.2f) + der * 6.5f,
-                    Quaternion.Euler(90, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg - 90, 0),
-                    $"{datos.calles[k]}  ({origen})", 0.3f, Color.white);
+                nombres[k] = Texto("Nombre " + d.accesos[a], Punto(c, a, L - 45, 0.2f) + der * 6.5f,
+                    Quaternion.Euler(90, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg - 90, 0), "", 0.3f, Color.white);
             }
 
             // edificios en las esquinas, para dar escala (sin tapar las calles)
-            var rng = new System.Random(datos.escenario.Length * 31 + c);
+            var rng = new System.Random(c * 31 + 7);
             for (int k = 0; k < 18; k++)
             {
                 float sx = rng.Next(2) == 0 ? -1 : 1, sz = rng.Next(2) == 0 ? -1 : 1;
                 float x = (14 + (float)rng.NextDouble() * (sep / 2 - 30)) * sx, z = (14 + (float)rng.NextDouble() * 110) * sz;
                 float h = 4 + (float)rng.NextDouble() * 22;
-                float gris = 0.55f + (float)rng.NextDouble() * 0.3f;
-                Bloque("Edificio", p + new Vector3(x, h / 2, z), new Vector3(8 + (float)rng.NextDouble() * 8, h, 8 + (float)rng.NextDouble() * 8),
-                    paleta.Lit(new Color(gris, gris * 0.97f, gris * 0.92f)));
+                Bloque("Edificio", pc + new Vector3(x, h / 2, z), new Vector3(8 + (float)rng.NextDouble() * 8, h, 8 + (float)rng.NextDouble() * 8),
+                    edificios[rng.Next(4)]);
+            }
+
+            // ordenar la jerarquía: todo lo de esta intersección dentro de su carpeta
+            for (int k = transform.childCount - 1; k >= 0; k--)
+            {
+                var hijo = transform.GetChild(k);
+                if (hijo != raiz && hijo.name != "Pasto" && hijo.name != "Banqueta García Roel" && hijo.name != "García Roel" && hijo.name != "Línea"
+                    && !hijo.name.StartsWith("Intersección")) hijo.SetParent(raiz, true);
             }
         }
+        Letreros();
     }
 
     public int NumCuadros => datos.cuadros.Length;
@@ -264,11 +330,11 @@ public class Corredor3D : MonoBehaviour
             for (int a = 0; a < 4; a++)
             {
                 int luz = e.luz[a];
-                focos[cr, a, 0].sharedMaterial = paleta.Unlit(luz == 0 ? new Color(1f, 0.1f, 0.1f) : new Color(0.25f, 0.05f, 0.05f));
-                focos[cr, a, 1].sharedMaterial = paleta.Unlit(luz == 3 ? new Color(1f, 0.8f, 0.05f) : new Color(0.25f, 0.2f, 0.03f));
+                focos[cr * 12 + a * 3 + 0].sharedMaterial = paleta.Unlit(luz == 0 ? new Color(1f, 0.1f, 0.1f) : new Color(0.25f, 0.05f, 0.05f));
+                focos[cr * 12 + a * 3 + 1].sharedMaterial = paleta.Unlit(luz == 3 ? new Color(1f, 0.8f, 0.05f) : new Color(0.25f, 0.2f, 0.03f));
                 bool verde = luz == 1 || (luz == 2 && parpadeo);
-                focos[cr, a, 2].sharedMaterial = paleta.Unlit(verde ? new Color(0.1f, 1f, 0.3f) : new Color(0.03f, 0.22f, 0.08f));
-                detectores[cr, a].sharedMaterial = paleta.Unlit(e.det[a] == 1 ? new Color(0.1f, 0.95f, 1f) : new Color(0.1f, 0.25f, 0.45f));
+                focos[cr * 12 + a * 3 + 2].sharedMaterial = paleta.Unlit(verde ? new Color(0.1f, 1f, 0.3f) : new Color(0.03f, 0.22f, 0.08f));
+                detectores[cr * 4 + a].sharedMaterial = paleta.Unlit(e.det[a] == 1 ? new Color(0.1f, 0.95f, 1f) : new Color(0.1f, 0.25f, 0.45f));
             }
         }
     }
