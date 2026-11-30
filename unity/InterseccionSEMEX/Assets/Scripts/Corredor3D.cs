@@ -158,17 +158,11 @@ public class Corredor3D : MonoBehaviour
         var poste = paleta.Lit(new Color(0.15f, 0.15f, 0.15f), "Poste");
         var cajaMat = paleta.Lit(new Color(0.1f, 0.1f, 0.1f), "Caja semaforo");
         var apagado = paleta.Unlit(new Color(0.05f, 0.05f, 0.05f), "Foco apagado");
-        var edificios = new Material[4];
-        for (int k = 0; k < 4; k++)
-        {
-            float gris = 0.58f + k * 0.08f;
-            edificios[k] = paleta.Lit(new Color(gris, gris * 0.97f, gris * 0.92f), "Edificio " + (k + 1));
-        }
         float largoNS = 2 * Mitad + 40;
         float largoEO = Largo + 40;
         var mid = CentroCorredor;
 
-        Bloque("Pasto", mid + new Vector3(0, -0.06f, 0), new Vector3(largoEO + 120, 0.1f, largoNS + 120), paleta.Lit(new Color(0.42f, 0.55f, 0.36f), "Pasto"));
+        Bloque("Pasto", mid + new Vector3(0, -0.06f, 0), new Vector3(largoEO + 120, 0.1f, largoNS + 200), paleta.Lit(new Color(0.42f, 0.55f, 0.36f), "Pasto"));
         // García Roel: una sola calle a lo largo de todo el corredor
         Bloque("Banqueta García Roel", mid + new Vector3(0, -0.02f, 0), new Vector3(largoEO, 0.12f, 2 * CARRIL + 6), banqueta);
         Bloque("García Roel", mid + new Vector3(0, 0.02f, 0), new Vector3(largoEO, 0.1f, 2 * CARRIL), asfalto);
@@ -235,17 +229,6 @@ public class Corredor3D : MonoBehaviour
                     Quaternion.Euler(90, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg - 90, 0), "", 0.3f, Color.white);
             }
 
-            // edificios en las esquinas, para dar escala (sin tapar las calles)
-            var rng = new System.Random(c * 31 + 7);
-            for (int k = 0; k < 18; k++)
-            {
-                float sx = rng.Next(2) == 0 ? -1 : 1, sz = rng.Next(2) == 0 ? -1 : 1;
-                float x = (14 + (float)rng.NextDouble() * (sep / 2 - 30)) * sx, z = (14 + (float)rng.NextDouble() * 110) * sz;
-                float h = 4 + (float)rng.NextDouble() * 22;
-                Bloque("Edificio", pc + new Vector3(x, h / 2, z), new Vector3(8 + (float)rng.NextDouble() * 8, h, 8 + (float)rng.NextDouble() * 8),
-                    edificios[rng.Next(4)]);
-            }
-
             // ordenar la jerarquía: todo lo de esta intersección dentro de su carpeta
             for (int k = transform.childCount - 1; k >= 0; k--)
             {
@@ -254,6 +237,8 @@ public class Corredor3D : MonoBehaviour
                     && !hijo.name.StartsWith("Intersección")) hijo.SetParent(raiz, true);
             }
         }
+        // lo que rodea al corredor: CIAP, E1, Estadio Borregos, Parque Central...
+        new EntornoTec(transform, paleta, n, sep).Construir();
         Letreros();
     }
 
