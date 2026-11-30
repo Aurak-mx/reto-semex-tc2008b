@@ -1,4 +1,4 @@
-// Componente del prefab Coche (Assets/Prefabs/Coche.prefab).
+// Componente de los prefabs de coche (Assets/Prefabs: Coche Sedan, Coche Camioneta, Coche Pickup).
 // Cada coche de Unity es un agente Vehiculo de Python: tiene su mismo id y se
 // coloca donde dice el JSON. La luz del techo muestra el estado del agente.
 using UnityEngine;

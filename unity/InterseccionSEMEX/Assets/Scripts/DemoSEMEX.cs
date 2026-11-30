@@ -22,7 +22,8 @@ public class DemoSEMEX : MonoBehaviour
     public Corredor3D arriba, abajo;
     public Camera camArriba, camAbajo;
     // prefabs de los agentes (Assets/Prefabs)
-    public GameObject cochePrefab, semaforoPrefab;
+    public GameObject[] cochePrefabs;
+    public GameObject semaforoPrefab;
     // en vivo: los agentes vienen de Python (agent.py). Si no hay conexión, se usa el replay guardado.
     public bool enVivo = true;
     public AgentController agentes;
@@ -131,8 +132,8 @@ public class DemoSEMEX : MonoBehaviour
         }
         var fija = Leer(e + "_fija");
         var adaptativa = Leer(e + "_" + POLITICAS[politica]);
-        if (arriba == null) arriba = Corredor3D.Crear("Corredor (fija)", fija, Vector3.zero, paleta, cochePrefab, semaforoPrefab);
-        if (abajo == null) abajo = Corredor3D.Crear("Corredor (adaptativa)", adaptativa, new Vector3(0, 0, 2000), paleta, cochePrefab, semaforoPrefab);
+        if (arriba == null) arriba = Corredor3D.Crear("Corredor (fija)", fija, Vector3.zero, paleta, cochePrefabs, semaforoPrefab);
+        if (abajo == null) abajo = Corredor3D.Crear("Corredor (adaptativa)", adaptativa, new Vector3(0, 0, 2000), paleta, cochePrefabs, semaforoPrefab);
         arriba.Usar(fija, paleta, camArriba);
         abajo.Usar(adaptativa, paleta, camAbajo);
         foco = Mathf.Clamp(foco, 0, arriba.N - 1);

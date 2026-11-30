@@ -44,7 +44,7 @@ public class Corredor3D : MonoBehaviour
     float Mitad => W / 2 + L;
 
     // prefabs (Assets/Prefabs)
-    public GameObject cochePrefab;
+    public GameObject[] cochePrefabs;   // sedán, camioneta y pickup
     public GameObject semaforoPrefab;
 
     Paleta paleta;
@@ -54,12 +54,12 @@ public class Corredor3D : MonoBehaviour
     readonly Dictionary<int, int> siguiente = new();
 
     // por si la escena no trae el corredor: lo arma en Play
-    public static Corredor3D Crear(string nombre, Replay datos, Vector3 origen, Paleta paleta, GameObject cochePrefab, GameObject semaforoPrefab)
+    public static Corredor3D Crear(string nombre, Replay datos, Vector3 origen, Paleta paleta, GameObject[] cochePrefabs, GameObject semaforoPrefab)
     {
         var go = new GameObject(nombre);
         go.transform.position = origen;
         var i = go.AddComponent<Corredor3D>();
-        i.cochePrefab = cochePrefab;
+        i.cochePrefabs = cochePrefabs;
         i.semaforoPrefab = semaforoPrefab;
         i.Construir(datos, paleta);
         return i;
@@ -79,6 +79,15 @@ public class Corredor3D : MonoBehaviour
         foreach (var coche in activos.Values) Destroy(coche.gameObject);
         activos.Clear();
         Letreros();
+    }
+
+    // qué prefab le toca a cada agente: 5 de cada 10 son sedán, 3 camioneta y 2 pickup.
+    // Depende solo del id, así el mismo agente es el mismo coche arriba y abajo.
+    int TipoDe(int id)
+    {
+        int r = id % 10;
+        int tipo = r < 5 ? 0 : r < 8 ? 1 : 2;
+        return Mathf.Min(tipo, cochePrefabs.Length - 1);
     }
 
     // en vivo: llegaron más segundos de Python
@@ -301,7 +310,7 @@ public class Corredor3D : MonoBehaviour
             if (!activos.TryGetValue(id, out var coche))
             {
                 // agente nuevo en Python: se crea su coche a partir del prefab
-                coche = Instantiate(cochePrefab, transform).GetComponent<Coche>();
+                coche = Instantiate(cochePrefabs[TipoDe(id)], transform).GetComponent<Coche>();
                 coche.name = "Coche " + id;
                 coche.id = id;
                 coche.Pintar(paleta.Lit(ColorAcceso[a]));
