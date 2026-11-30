@@ -14,6 +14,7 @@ public static class ConstruirEscena
 {
     const string ESCENA = "Assets/Scenes/Interseccion.unity";
     const string MATERIALES = "Assets/Materiales/Escena";
+    const string PREFABS = "Assets/Prefabs";
     const string URP = "Assets/Settings/URP_Corredor.asset";
     const string URP_RENDERER = "Assets/Settings/URP_Corredor_Renderer.asset";
 
@@ -48,6 +49,112 @@ public static class ConstruirEscena
         Debug.Log("URP activo: " + GraphicsSettings.defaultRenderPipeline.name);
     }
 
+    // ------------------------------------------------------------------ prefabs
+    // Arma los prefabs Coche y Semaforo con primitivas y los guarda en Assets/Prefabs.
+    // Si ya existen no los toca (para no pisar lo que se haya editado a mano en el prefab).
+    [MenuItem("SEMEX/Rehacer prefabs (Coche y Semaforo)")]
+    public static void RehacerPrefabs() => Prefabs(true);
+
+    static void Prefabs(bool rehacer)
+    {
+        Directory.CreateDirectory(PREFABS);
+        Directory.CreateDirectory(PREFABS + "/Materiales");
+        if (rehacer || !File.Exists(PREFABS + "/Coche.prefab")) PrefabCoche();
+        if (rehacer || !File.Exists(PREFABS + "/Semaforo.prefab")) PrefabSemaforo();
+        AssetDatabase.SaveAssets();
+    }
+
+    static Material Mat(string nombre, Color color, bool lit = true)
+    {
+        string ruta = $"{PREFABS}/Materiales/{nombre}.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(ruta);
+        if (m == null)
+        {
+            m = new Material(Shader.Find(lit ? "Universal Render Pipeline/Lit" : "Universal Render Pipeline/Unlit"));
+            AssetDatabase.CreateAsset(m, ruta);
+        }
+        m.color = color;
+        if (lit) m.SetFloat("_Smoothness", 0.3f);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    static Renderer Pieza(Transform padre, string nombre, PrimitiveType tipo, Vector3 pos, Vector3 escala, Material mat)
+    {
+        var go = GameObject.CreatePrimitive(tipo);
+        go.name = nombre;
+        Object.DestroyImmediate(go.GetComponent<Collider>());
+        go.transform.SetParent(padre, false);
+        go.transform.localPosition = pos;
+        go.transform.localScale = escala;
+        var r = go.GetComponent<Renderer>();
+        r.sharedMaterial = mat;
+        return r;
+    }
+
+    static void PrefabCoche()
+    {
+        var raiz = new GameObject("Coche");
+        var coche = raiz.AddComponent<Coche>();
+        var t = raiz.transform;
+        var pintura = Mat("Carroceria", Color.white);
+        var oscuro = Mat("Defensa", new Color(0.12f, 0.12f, 0.13f));
+        coche.carroceria = new[]
+        {
+            Pieza(t, "Carrocería", PrimitiveType.Cube, new Vector3(0, 0.66f, 0), new Vector3(1.8f, 0.62f, 4.4f), pintura),
+            Pieza(t, "Techo", PrimitiveType.Cube, new Vector3(0, 1.5f, -0.3f), new Vector3(1.6f, 0.08f, 1.9f), pintura),
+            Pieza(t, "Espejo derecho", PrimitiveType.Cube, new Vector3(0.98f, 1.05f, 0.7f), new Vector3(0.2f, 0.14f, 0.12f), pintura),
+            Pieza(t, "Espejo izquierdo", PrimitiveType.Cube, new Vector3(-0.98f, 1.05f, 0.7f), new Vector3(0.2f, 0.14f, 0.12f), pintura),
+        };
+        Pieza(t, "Ventanas", PrimitiveType.Cube, new Vector3(0, 1.22f, -0.3f), new Vector3(1.66f, 0.52f, 2.3f), Mat("Vidrio", new Color(0.13f, 0.17f, 0.22f)));
+        Pieza(t, "Defensa delantera", PrimitiveType.Cube, new Vector3(0, 0.42f, 2.2f), new Vector3(1.86f, 0.22f, 0.16f), oscuro);
+        Pieza(t, "Defensa trasera", PrimitiveType.Cube, new Vector3(0, 0.42f, -2.2f), new Vector3(1.86f, 0.22f, 0.16f), oscuro);
+        Pieza(t, "Parrilla", PrimitiveType.Cube, new Vector3(0, 0.68f, 2.21f), new Vector3(0.9f, 0.2f, 0.04f), oscuro);
+        coche.techo = Pieza(t, "Luz de estado", PrimitiveType.Sphere, new Vector3(0, 1.66f, -0.3f), new Vector3(0.5f, 0.3f, 0.5f), Mat("Luz de estado", Coche.ColorEstado[0], false));
+        var faro = Mat("Faro", new Color(1f, 0.97f, 0.8f), false);
+        Pieza(t, "Faro izquierdo", PrimitiveType.Cube, new Vector3(-0.65f, 0.8f, 2.21f), new Vector3(0.36f, 0.16f, 0.05f), faro);
+        Pieza(t, "Faro derecho", PrimitiveType.Cube, new Vector3(0.65f, 0.8f, 2.21f), new Vector3(0.36f, 0.16f, 0.05f), faro);
+
+        // llantas con rin: giran según lo que avanza el coche
+        var llanta = Mat("Llanta", new Color(0.06f, 0.06f, 0.06f));
+        var rin = Mat("Rin", new Color(0.75f, 0.76f, 0.78f));
+        string[] nombres = { "Llanta delantera derecha", "Llanta delantera izquierda", "Llanta trasera derecha", "Llanta trasera izquierda" };
+        Vector3[] pos = { new(0.84f, 0.38f, 1.4f), new(-0.84f, 0.38f, 1.4f), new(0.84f, 0.38f, -1.4f), new(-0.84f, 0.38f, -1.4f) };
+        coche.llantas = new Transform[4];
+        for (int k = 0; k < 4; k++)
+        {
+            var r = Pieza(t, nombres[k], PrimitiveType.Cylinder, pos[k], new Vector3(0.76f, 0.14f, 0.76f), llanta);
+            r.transform.localRotation = Quaternion.Euler(0, 0, 90);
+            Pieza(r.transform, "Rin", PrimitiveType.Cylinder, Vector3.zero, new Vector3(0.55f, 1.08f, 0.55f), rin);
+            Pieza(r.transform, "Birlo", PrimitiveType.Cube, Vector3.zero, new Vector3(0.42f, 2.2f, 0.1f), oscuro);
+            coche.llantas[k] = r.transform;
+        }
+        var freno = Mat("Luz de freno", new Color(0.35f, 0.05f, 0.05f), false);
+        coche.frenos = new[]
+        {
+            Pieza(t, "Freno derecho", PrimitiveType.Cube, new Vector3(0.65f, 0.8f, -2.21f), new Vector3(0.36f, 0.16f, 0.05f), freno),
+            Pieza(t, "Freno izquierdo", PrimitiveType.Cube, new Vector3(-0.65f, 0.8f, -2.21f), new Vector3(0.36f, 0.16f, 0.05f), freno),
+        };
+        PrefabUtility.SaveAsPrefabAsset(raiz, PREFABS + "/Coche.prefab");
+        Object.DestroyImmediate(raiz);
+    }
+
+    // el semáforo ve hacia +z (hacia los coches que llegan); su origen es la base del poste
+    static void PrefabSemaforo()
+    {
+        var raiz = new GameObject("Semaforo");
+        var sem = raiz.AddComponent<Semaforo>();
+        var t = raiz.transform;
+        Pieza(t, "Poste", PrimitiveType.Cylinder, new Vector3(0, 2.5f, 0), new Vector3(0.25f, 2.5f, 0.25f), Mat("Poste", new Color(0.15f, 0.15f, 0.15f)));
+        Pieza(t, "Caja", PrimitiveType.Cube, new Vector3(0, 5.6f, 0), new Vector3(0.9f, 2.6f, 0.6f), Mat("Caja semaforo", new Color(0.1f, 0.1f, 0.1f)));
+        Pieza(t, "Visera", PrimitiveType.Cube, new Vector3(0, 6.95f, 0.2f), new Vector3(1.0f, 0.08f, 0.9f), Mat("Caja semaforo", new Color(0.1f, 0.1f, 0.1f)));
+        sem.rojo = Pieza(t, "Foco rojo", PrimitiveType.Sphere, new Vector3(0, 6.4f, 0.35f), Vector3.one * 0.6f, Mat("Foco rojo", new Color(0.25f, 0.05f, 0.05f), false));
+        sem.amarillo = Pieza(t, "Foco amarillo", PrimitiveType.Sphere, new Vector3(0, 5.6f, 0.35f), Vector3.one * 0.6f, Mat("Foco amarillo", new Color(0.25f, 0.2f, 0.03f), false));
+        sem.verde = Pieza(t, "Foco verde", PrimitiveType.Sphere, new Vector3(0, 4.8f, 0.35f), Vector3.one * 0.6f, Mat("Foco verde", new Color(0.03f, 0.22f, 0.08f), false));
+        PrefabUtility.SaveAsPrefabAsset(raiz, PREFABS + "/Semaforo.prefab");
+        Object.DestroyImmediate(raiz);
+    }
+
     [MenuItem("SEMEX/1. Construir escena")]
     public static void Escena()
     {
@@ -71,8 +178,11 @@ public static class ConstruirEscena
         // los dos corredores (arriba la fija, abajo la adaptativa), armados con la geometría del replay
         var replay = JsonUtility.FromJson<Replay>(File.ReadAllText(Path.Combine(Application.streamingAssetsPath, "alta_fija.json")));
         var paleta = new Paleta(lit, unlit);
-        var arriba = NuevoCorredor("Corredor (fija)", Vector3.zero, replay, paleta);
-        var abajo = NuevoCorredor("Corredor (adaptativa)", new Vector3(0, 0, 2000), replay, paleta);
+        Prefabs(false);
+        var coche = AssetDatabase.LoadAssetAtPath<GameObject>(PREFABS + "/Coche.prefab");
+        var semaforo = AssetDatabase.LoadAssetAtPath<GameObject>(PREFABS + "/Semaforo.prefab");
+        var arriba = NuevoCorredor("Corredor (fija)", Vector3.zero, replay, paleta, coche, semaforo);
+        var abajo = NuevoCorredor("Corredor (adaptativa)", new Vector3(0, 0, 2000), replay, paleta, coche, semaforo);
         GuardarMateriales(arriba, abajo);
 
         // cámaras en la vista del corredor; en Play la cámara libre las mueve
@@ -96,6 +206,13 @@ public static class ConstruirEscena
         demo.abajo = abajo;
         demo.camArriba = camArriba;
         demo.camAbajo = camAbajo;
+        demo.cochePrefab = coche;
+        demo.semaforoPrefab = semaforo;
+        // conexión con Python (agent.py), como el AgentController de clase
+        var agentes = demo.gameObject.AddComponent<AgentController>();
+        agentes.arriba = arriba;
+        agentes.abajo = abajo;
+        demo.agentes = agentes;
 
         EditorSceneManager.SaveScene(escena, ESCENA);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ESCENA, true) };
@@ -117,11 +234,13 @@ public static class ConstruirEscena
         Debug.Log("Escena lista: " + ESCENA);
     }
 
-    static Corredor3D NuevoCorredor(string nombre, Vector3 origen, Replay replay, Paleta paleta)
+    static Corredor3D NuevoCorredor(string nombre, Vector3 origen, Replay replay, Paleta paleta, GameObject coche, GameObject semaforo)
     {
         var go = new GameObject(nombre);
         go.transform.position = origen;
         var c = go.AddComponent<Corredor3D>();
+        c.cochePrefab = coche;
+        c.semaforoPrefab = semaforo;
         c.Construir(replay, paleta);
         return c;
     }
@@ -163,7 +282,7 @@ public static class ConstruirEscena
     public static void Paquete()
     {
         var salida = Path.GetFullPath("../InterseccionSEMEX.unitypackage");
-        AssetDatabase.ExportPackage(new[] { "Assets/Scripts", "Assets/Editor", "Assets/Materiales", "Assets/Scenes", "Assets/Settings", "Assets/StreamingAssets" },
+        AssetDatabase.ExportPackage(new[] { "Assets/Scripts", "Assets/Editor", "Assets/Materiales", "Assets/Scenes", "Assets/Prefabs", "Assets/Settings", "Assets/StreamingAssets" },
             salida, ExportPackageOptions.Recurse);
         Debug.Log("Paquete: " + salida);
     }

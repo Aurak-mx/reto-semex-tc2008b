@@ -20,7 +20,16 @@ La simulación compara una política de **tiempos fijos** contra **tres polític
 - **D. Q-Learning (aprendizaje):** aprende con recompensas y castigos; los 3 controladores comparten la tabla Q.
 - **B'. Actuada con permanencia:** la misma regla de B, pero ya que decide mantiene esos verdes 2 ciclos completos antes de volver a evaluar (lo que pidió SEMEX en la revisión del avance).
 
-La lógica de los agentes corre en Python (AgentPy). Unity reproduce cada corrida en 3D: arriba la política fija y abajo la adaptativa, con las mismas llegadas.
+La lógica de los agentes corre en Python (AgentPy) y Unity los dibuja en 3D: arriba la política fija y abajo la adaptativa, con las mismas llegadas.
+
+**Conexión Python ↔ Unity (como en clase, pull en red):** `python/agent.py` crea los agentes y prende un servidor en `localhost:8585` (basado en `tc2008B_server.py`). En Unity, `AgentController.cs` le pide un paso con un `POST`, Python avanza el modelo un segundo y responde en JSON, y Unity crea, mueve o quita los coches (prefab `Assets/Prefabs/Coche.prefab`) y cambia los semáforos (prefab `Semaforo.prefab`). Si `agent.py` no está corriendo, Unity usa los replays guardados en `StreamingAssets`.
+
+```bash
+cd python && python agent.py      # 1. prender el backend (VS Code)
+# 2. en Unity: abrir Assets/Scenes/Interseccion.unity y dar Play
+```
+
+El entorno de la escena es el del Tec alrededor del corredor: CIAP, Residencias III, E1, Estadio Borregos, Centro Deportivo, Wellness Center y Parque Central (`Assets/Scripts/EntornoTec.cs`).
 
 ![Unity](docs/capturas/unity_alta.png)
 
@@ -51,6 +60,7 @@ Reglas: no trabajen directo en `main`; en Unity no editen la misma escena dos pe
 
 ```
 python/
+  agent.py            backend: crea los agentes y prende el servidor al que se conecta Unity
   simulacion.py       modelo: Vehiculo, Detector, Semaforo, Controlador, Corredor + políticas + métricas
   aprendizaje.py      entrena la política D (Q-Learning) y guarda la tabla Q
   experimentos.py     escenarios × políticas × semillas, gráficas, sensibilidad, replays JSON para Unity

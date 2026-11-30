@@ -87,7 +87,7 @@ Lo que A desfoga por García Roel le llega a B, y lo de B a C.
 
 **Cómo usarlo:** *Entorno de ejecución → Ejecutar todo*. Tarda unos 15 min (entrenar el Q-Learning y los experimentos son lo más largo). Cada sección dice cuánto tarda.
 
-**Índice:** 1 Instalar · 2 Código del modelo · 3 Una corrida · 4 Verlo en 2D · 5 Entrenar Q-Learning · 6 Experimentos · 7 Permanencia mínima · 8 Guion SEMEX · 9 Seguridad · 10 Conclusiones
+**Índice:** 1 Instalar · 2 Código del modelo · 3 Una corrida · 4 Verlo en 2D · 5 Entrenar Q-Learning · 6 Experimentos · 7 Permanencia mínima · 8 Guion SEMEX · 9 Seguridad · 10 Conclusiones · 11 Conexión con Unity (agent.py)
 """)
 md("## 1. Instalar")
 code("!pip install -q agentpy")
@@ -426,6 +426,61 @@ Markdown(f'''
 5. **Todas las políticas recibieron los mismos coches** y en ninguna corrida hubo conflictos ni coches encimados.
 ''')
 """)
+
+# =====================================================================================
+# 11. agent.py: el mismo código que corre en VS Code y se conecta con Unity
+ag = open(f"{P}/agent.py", encoding="utf-8").read()
+ag = ag[ag.index("PUERTO = 8585"):ag.index("if __name__ == '__main__':")].strip()
+ag = ag.replace("aprendizaje.cargar()", "Q").replace("sim.", "")
+ag_modelo, ag_servidor = ag.split("# ----------------------------------------------------------------------------\n# 2. Servidor")
+ag_servidor = "# ----------------------------------------------------------------------------\n# 2. Servidor" + ag_servidor
+
+md("""
+## 11. Conexión con Unity: `agent.py`
+
+Los agentes **se crean aquí, en Python**, y Unity solo los dibuja con prefabs (`Coche` y `Semaforo`). Es la estrategia **pull en red** de clase:
+
+1. Unity (`AgentController.cs`) manda un `POST` pidiendo el siguiente paso.
+2. Python avanza el modelo un segundo (`sim_step`).
+3. Python responde en **JSON** con cada vehículo (`ids`, `cru`, `acc`, `x`, `est`) y cada semáforo (`luz`).
+4. Unity crea un coche cuando aparece un `id` nuevo, lo mueve, y lo quita cuando el agente sale del corredor.
+
+Este código es el mismo de `python/agent.py`. En el proyecto se corre en **VS Code** (`python agent.py`) porque Unity se conecta a `localhost:8585`;
+desde Colab no se puede conectar con Unity, pero aquí se ve cómo se crean los modelos y qué se manda.
+""")
+code("from http.server import BaseHTTPRequestHandler, HTTPServer\nimport logging\nimport json")
+md("### 11.1 Crear los modelos y avanzarlos paso a paso\n\nLa política D usa la tabla `Q` que se entrenó en la sección 5.")
+code(ag_modelo)
+md("### 11.2 Servidor (basado en `tc2008B_server.py`)")
+code(ag_servidor)
+md("""
+### 11.3 Lo que se mandan Unity y Python
+
+Unity → Python:
+
+```json
+{"paso": 0, "escenario": "alta", "politica": "split", "cuantos": 1}
+```
+
+Python → Unity (aquí simulamos 2 minutos y enseñamos el último segundo de la política adaptativa):
+""")
+code("""
+respuesta = paso_de_simulacion({"paso": 0, "escenario": "alta", "politica": "split"})
+for paso in range(1, 120):
+    respuesta = paso_de_simulacion({"paso": paso, "escenario": "alta", "politica": "split"})
+cuadro = respuesta["adaptativa"]["cuadros"][0]
+print("paso:", respuesta["paso"], "  vehículos en el corredor:", len(cuadro["ids"]))
+pd.DataFrame({"id": cuadro["ids"], "intersección": [LETRAS[c] for c in cuadro["cru"]], "acceso": [ACCESOS[a] for a in cuadro["acc"]],
+              "x (m)": cuadro["x"], "estado": [ESTADOS[e] for e in cuadro["est"]]}).head(10)
+""")
+md("Los semáforos del mismo segundo (0 rojo, 1 verde, 2 verde intermitente, 3 amarillo), en el orden Norte, Sur, Este, Oeste:")
+code("""pd.DataFrame([{"intersección": LETRAS[c], "luz": cr["luz"], "fase": cr["fase"], "decisión": cr["dec"]} for c, cr in enumerate(cuadro["cr"])])""")
+md("""
+### 11.4 Prender el servidor
+
+En VS Code: `python agent.py` y luego **Play** en Unity. Si se quiere probar desde un notebook local (Jupyter), quitar el `#`:
+""")
+code("# run()")
 
 nb = {"cells": celdas, "nbformat": 4, "nbformat_minor": 0,
       "metadata": {"colab": {"name": "Reto_SEMEX_Corredor_COMPLETO.ipynb", "provenance": []},

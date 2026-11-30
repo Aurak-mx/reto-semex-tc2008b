@@ -21,6 +21,11 @@ public class DemoSEMEX : MonoBehaviour
     // los arma el script del Editor y quedan en la escena
     public Corredor3D arriba, abajo;
     public Camera camArriba, camAbajo;
+    // prefabs de los agentes (Assets/Prefabs)
+    public GameObject cochePrefab, semaforoPrefab;
+    // en vivo: los agentes vienen de Python (agent.py). Si no hay conexión, se usa el replay guardado.
+    public bool enVivo = true;
+    public AgentController agentes;
 
     static readonly string[] ESCENARIOS = { "baja", "media", "alta", "alta_balanceada", "guion_semex" };
     static readonly string[] NOMBRE_ESC = { "Baja", "Media", "Alta (pico)", "Alta balanc.", "Guion SEMEX" };
@@ -83,6 +88,8 @@ public class DemoSEMEX : MonoBehaviour
             if (a[i] == "-cuadros") cuadrosVideo = int.Parse(a[i + 1]);
             if (a[i] == "-velocidad") vel = int.Parse(a[i + 1]);
         }
+        // las capturas y el video usan el replay guardado, para que siempre salgan igual
+        if (rutaCaptura != null || carpetaVideo != null || System.Array.IndexOf(a, "-replay") >= 0 || agentes == null) enVivo = false;
         if (rutaCaptura != null) pausa = true;
         if (carpetaVideo != null)
         {
@@ -115,10 +122,17 @@ public class DemoSEMEX : MonoBehaviour
     void Cargar()
     {
         var e = ESCENARIOS[escenario];
+        if (enVivo)
+        {
+            // Python crea los modelos y manda los agentes paso a paso
+            agentes.Iniciar(e, POLITICAS[politica], paleta, camArriba, camAbajo);
+            t = 1;
+            return;
+        }
         var fija = Leer(e + "_fija");
         var adaptativa = Leer(e + "_" + POLITICAS[politica]);
-        if (arriba == null) arriba = Corredor3D.Crear("Corredor (fija)", fija, Vector3.zero, paleta);
-        if (abajo == null) abajo = Corredor3D.Crear("Corredor (adaptativa)", adaptativa, new Vector3(0, 0, 2000), paleta);
+        if (arriba == null) arriba = Corredor3D.Crear("Corredor (fija)", fija, Vector3.zero, paleta, cochePrefab, semaforoPrefab);
+        if (abajo == null) abajo = Corredor3D.Crear("Corredor (adaptativa)", adaptativa, new Vector3(0, 0, 2000), paleta, cochePrefab, semaforoPrefab);
         arriba.Usar(fija, paleta, camArriba);
         abajo.Usar(adaptativa, paleta, camAbajo);
         foco = Mathf.Clamp(foco, 0, arriba.N - 1);
@@ -258,6 +272,18 @@ public class DemoSEMEX : MonoBehaviour
         if (rutaCaptura == null && carpetaVideo == null) CamaraLibre();
         if (pantalla.x != Screen.width || pantalla.y != Screen.height) PonerBandas();
 
+        if (enVivo && agentes.fallo)
+        {
+            // agent.py no está corriendo: seguir con el replay guardado
+            enVivo = false;
+            Cargar();
+        }
+        if (enVivo)
+        {
+            agentes.hasta = t + 2 + VELOCIDADES[vel];
+            if (!agentes.listo) return;   // todavía no llega el primer paso
+        }
+
         if (!pausa) t += Time.deltaTime * VELOCIDADES[vel];
         t = Mathf.Clamp(t, 1, Mathf.Min(arriba.NumCuadros, abajo.NumCuadros));
         arriba.Actualizar(t);
@@ -302,11 +328,18 @@ public class DemoSEMEX : MonoBehaviour
         Estilos();
         GUI.matrix = Matrix4x4.Scale(new Vector3(Escala, Escala, 1));
         float w = AnchoV, bh = AltoBanda;
+        if (enVivo && !agentes.listo)
+        {
+            Caja(new Rect(0, 0, w, BARRA), new Color(0, 0, 0, 0.8f));
+            GUI.Label(new Rect(0, 18, w, 28), "Conectando con Python (agent.py) en " + agentes.url + " …", grande);
+            return;
+        }
+        string modo = enVivo ? "<color=#7CFC7C>● en vivo: agent.py</color>" : "<color=#aaaaaa>○ replay guardado</color>";
 
         // barra superior: dos renglones
         Caja(new Rect(0, 0, w, BARRA), new Color(0, 0, 0, 0.8f));
         int min = (int)t / 60, seg = (int)t % 60;
-        GUI.Label(new Rect(12, 6, 760, 24), $"<b>Reto SEMEX · Corredor García Roel (Int. 02 → 03 → 04)</b>   t = {min:00}:{seg:00}   ×{VELOCIDADES[vel]}{(pausa ? "  ⏸" : "")}", normal);
+        GUI.Label(new Rect(12, 6, 760, 24), $"<b>Reto SEMEX · Corredor García Roel (Int. 02 → 03 → 04)</b>   t = {min:00}:{seg:00}   ×{VELOCIDADES[vel]}{(pausa ? "  ⏸" : "")}   {modo}", normal);
         Comparacion(new Rect(w - 640, 4, 630, 28));
         float bx = 12;
         for (int k = 0; k < ESCENARIOS.Length; k++)
@@ -328,7 +361,7 @@ public class DemoSEMEX : MonoBehaviour
         Caja(new Rect(lx - 6, ly - 4, 128, 5 * 18 + 8), new Color(0, 0, 0, 0.55f));
         for (int k = 0; k < 5; k++)
         {
-            Caja(new Rect(lx, ly + k * 18 + 3, 10, 10), Coche3D.ColorEstado[k]);
+            Caja(new Rect(lx, ly + k * 18 + 3, 10, 10), Coche.ColorEstado[k]);
             GUI.Label(new Rect(lx + 16, ly + k * 18 - 1, 110, 18), ESTADOS[k], chico);
         }
 
@@ -367,7 +400,7 @@ public class DemoSEMEX : MonoBehaviour
         GUI.Label(new Rect(r.x + 16, r.y + 7, 750, 24), $"{d.nombre_politica}   <size=12><color=#aaaaaa>escenario {d.escenario} · desfase {d.desfase:0} s{extra}</color></size>", titulo);
         GUI.Label(new Rect(r.x + 16, r.y + 29, 750, 22),
             $"Espera prom.: <b>{cu.wprom:0.0} s</b>   Salieron: <b>{cu.proc}</b>   Fila total: <b>{filaTotal}</b>   " +
-            $"<color=#aaaaaa>Hora completa: {d.W_final:0.0} s · VFC {c.visibles}/{c.totales} coches dibujados</color>", chico);
+            $"<color=#aaaaaa>{(d.W_final > 0 ? $"Hora completa: {d.W_final:0.0} s · " : "")}VFC {c.visibles}/{c.totales} coches dibujados</color>", chico);
 
         // tabla del corredor: un renglón por intersección
         float th = 20 * (c.N + 1) + 10;

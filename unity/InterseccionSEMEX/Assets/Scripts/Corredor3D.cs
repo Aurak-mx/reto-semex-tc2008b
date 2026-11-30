@@ -1,10 +1,10 @@
 // Dibuja el corredor García Roel (N intersecciones en línea de oeste a este) y
-// reproduce un Replay de Python.
+// dibuja lo que manda Python (en vivo con AgentController, o un replay guardado).
 // Las calles, semáforos, detectores y edificios los arma el script del Editor
 // (menú SEMEX) y quedan guardados en la escena: se ven y se pueden mover en Edit mode.
-// En Play solo se crean los coches, a partir del JSON.
+// En Play solo se crean los coches (prefab Coche), uno por cada agente Vehiculo de Python.
 // Relación datos -> objetos visuales:
-//   cru + acc + x de cada vehículo -> posición y rotación de un Coche3D (interpolado entre segundos;
+//   cru + acc + x de cada vehículo -> posición y rotación de un Coche (prefab) (interpolado entre segundos;
 //                                     cuando pasa de una intersección a la siguiente se convierte la x)
 //   est de cada vehículo           -> color de la luz del techo y luces de freno
 //   cr[c].luz[acceso]              -> foco encendido del semáforo de ese acceso en esa intersección
@@ -36,30 +36,36 @@ public class Corredor3D : MonoBehaviour
     // geometría guardada en la escena (la misma en todos los escenarios)
     [SerializeField] int n;
     [SerializeField] float L, W, sep;
-    [SerializeField] Renderer[] focos;          // [cruce * 12 + acceso * 3 + foco] foco: rojo, amarillo, verde
+    [SerializeField] Semaforo[] semaforos;      // [cruce * 4 + acceso]
     [SerializeField] Renderer[] detectores;     // [cruce * 4 + acceso]
     [SerializeField] TextMesh[] nombres;        // nombre de la calle y su demanda [cruce * 4 + acceso]
 
     public int N => n;
     float Mitad => W / 2 + L;
 
+    // prefabs (Assets/Prefabs)
+    public GameObject cochePrefab;
+    public GameObject semaforoPrefab;
+
     Paleta paleta;
-    readonly Dictionary<int, Coche3D> activos = new();
-    readonly Stack<Coche3D> libres = new();
+    readonly List<Cuadro> cuadros = new();              // un cuadro por segundo de simulación
+    readonly Dictionary<int, Coche> activos = new();    // coches en la escena, por id del agente
     int cuadroIdx = -1;
     readonly Dictionary<int, int> siguiente = new();
 
     // por si la escena no trae el corredor: lo arma en Play
-    public static Corredor3D Crear(string nombre, Replay datos, Vector3 origen, Paleta paleta)
+    public static Corredor3D Crear(string nombre, Replay datos, Vector3 origen, Paleta paleta, GameObject cochePrefab, GameObject semaforoPrefab)
     {
         var go = new GameObject(nombre);
         go.transform.position = origen;
         var i = go.AddComponent<Corredor3D>();
+        i.cochePrefab = cochePrefab;
+        i.semaforoPrefab = semaforoPrefab;
         i.Construir(datos, paleta);
         return i;
     }
 
-    // en Play: usar este replay (cambia letreros y quita los coches del escenario anterior)
+    // en Play: usar estos datos (cambia letreros y quita los coches del escenario anterior)
     public void Usar(Replay d, Paleta p, Camera cam)
     {
         if (d.n_cruces != n || d.separacion != sep)
@@ -68,14 +74,26 @@ public class Corredor3D : MonoBehaviour
         paleta = p;
         camara = cam;
         cuadroIdx = -1;
-        foreach (var coche in activos.Values)
-        {
-            coche.raiz.SetActive(false);
-            coche.Reiniciar();
-            libres.Push(coche);
-        }
+        cuadros.Clear();
+        if (d.cuadros != null) cuadros.AddRange(d.cuadros);
+        foreach (var coche in activos.Values) Destroy(coche.gameObject);
         activos.Clear();
         Letreros();
+    }
+
+    // en vivo: llegaron más segundos de Python
+    public void Agregar(Cuadro[] nuevos)
+    {
+        cuadros.AddRange(nuevos);
+    }
+
+    // en el Editor el prefab queda ligado (azul en la Hierarchy); en Play es un Instantiate normal
+    GameObject Instanciar(GameObject prefab)
+    {
+#if UNITY_EDITOR
+        if (!Application.isPlaying) return (GameObject)UnityEditor.PrefabUtility.InstantiatePrefab(prefab, transform);
+#endif
+        return Instantiate(prefab, transform);
     }
 
     static Vector3 Derecha(Vector3 d) => new(d.z, 0, -d.x);
@@ -146,7 +164,7 @@ public class Corredor3D : MonoBehaviour
         L = d.largo_entrada;
         W = d.ancho_cruce;
         sep = d.separacion;
-        focos = new Renderer[n * 12];
+        semaforos = new Semaforo[n * 4];
         detectores = new Renderer[n * 4];
         nombres = new TextMesh[n * 4];
 
@@ -155,9 +173,6 @@ public class Corredor3D : MonoBehaviour
         var blanco = paleta.Unlit(new Color(0.92f, 0.92f, 0.92f), "Pintura blanca");
         var amarillo = paleta.Unlit(new Color(0.95f, 0.78f, 0.1f), "Pintura amarilla");
         var detector = paleta.Unlit(new Color(0.1f, 0.25f, 0.45f), "Detector libre");
-        var poste = paleta.Lit(new Color(0.15f, 0.15f, 0.15f), "Poste");
-        var cajaMat = paleta.Lit(new Color(0.1f, 0.1f, 0.1f), "Caja semaforo");
-        var apagado = paleta.Unlit(new Color(0.05f, 0.05f, 0.05f), "Foco apagado");
         float largoNS = 2 * Mitad + 40;
         float largoEO = Largo + 40;
         var mid = CentroCorredor;
@@ -215,15 +230,10 @@ public class Corredor3D : MonoBehaviour
 
                 // semáforo: poste a la derecha de la línea de alto, viendo hacia los coches que llegan
                 var basePoste = Punto(c, a, L - 1f) + der * (CARRIL / 2 + 1.5f);
-                Bloque("Poste", basePoste + Vector3.up * 2.5f, new Vector3(0.25f, 2.5f, 0.25f), poste, PrimitiveType.Cylinder);
-                var caja = Bloque("Semáforo " + d.accesos[a], basePoste + Vector3.up * 5.6f, Vector3.one, cajaMat);
-                caja.transform.rotation = Quaternion.LookRotation(-dir);
-                caja.transform.localScale = new Vector3(0.9f, 2.6f, 0.6f);
-                for (int f = 0; f < 3; f++)
-                {
-                    var foco = Bloque("Foco " + "RAV"[f], basePoste + Vector3.up * (6.4f - f * 0.8f) - dir * 0.35f, Vector3.one * 0.6f, apagado, PrimitiveType.Sphere);
-                    focos[k * 3 + f] = foco.GetComponent<Renderer>();
-                }
+                var sem = Instanciar(semaforoPrefab);
+                sem.name = "Semáforo " + d.accesos[a];
+                sem.transform.SetPositionAndRotation(basePoste, Quaternion.LookRotation(-dir));
+                semaforos[k] = sem.GetComponent<Semaforo>();
 
                 nombres[k] = Texto("Nombre " + d.accesos[a], Punto(c, a, L - 45, 0.2f) + der * 6.5f,
                     Quaternion.Euler(90, Mathf.Atan2(dir.x, dir.z) * Mathf.Rad2Deg - 90, 0), "", 0.3f, Color.white);
@@ -242,20 +252,21 @@ public class Corredor3D : MonoBehaviour
         Letreros();
     }
 
-    public int NumCuadros => datos.cuadros.Length;
+    public int NumCuadros => cuadros.Count;
 
     public Cuadro CuadroEn(float t)
     {
-        int i = Mathf.Clamp(Mathf.FloorToInt(t) - 1, 0, datos.cuadros.Length - 1);
-        return datos.cuadros[i];
+        int i = Mathf.Clamp(Mathf.FloorToInt(t) - 1, 0, cuadros.Count - 1);
+        return cuadros[i];
     }
 
     // t en segundos de simulación (con decimales: se interpola entre cuadros)
     public void Actualizar(float t)
     {
-        int i = Mathf.Clamp(Mathf.FloorToInt(t) - 1, 0, datos.cuadros.Length - 1);
-        var c = datos.cuadros[i];
-        var n = datos.cuadros[Mathf.Min(i + 1, datos.cuadros.Length - 1)];
+        if (cuadros.Count == 0) return;
+        int i = Mathf.Clamp(Mathf.FloorToInt(t) - 1, 0, cuadros.Count - 1);
+        var c = cuadros[i];
+        var n = cuadros[Mathf.Min(i + 1, cuadros.Count - 1)];
         float f = Mathf.Clamp01(t - c.t);
 
         if (i != cuadroIdx)
@@ -263,16 +274,13 @@ public class Corredor3D : MonoBehaviour
             cuadroIdx = i;
             siguiente.Clear();
             for (int k = 0; k < n.ids.Length; k++) siguiente[n.ids[k]] = k;
-            // regresar al montón los coches que ya no están
+            // quitar los coches de los agentes que ya salieron del corredor
             var vivos = new HashSet<int>(c.ids);
             var quitar = new List<int>();
             foreach (var par in activos) if (!vivos.Contains(par.Key)) quitar.Add(par.Key);
             foreach (var id in quitar)
             {
-                var coche = activos[id];
-                coche.raiz.SetActive(false);
-                coche.Reiniciar();
-                libres.Push(coche);
+                Destroy(activos[id].gameObject);
                 activos.Remove(id);
             }
         }
@@ -292,17 +300,17 @@ public class Corredor3D : MonoBehaviour
             }
             if (!activos.TryGetValue(id, out var coche))
             {
-                coche = libres.Count > 0 ? libres.Pop() : new Coche3D(transform, Color.white, paleta);
+                // agente nuevo en Python: se crea su coche a partir del prefab
+                coche = Instantiate(cochePrefab, transform).GetComponent<Coche>();
+                coche.name = "Coche " + id;
                 coche.id = id;
-                foreach (var r in coche.renderers)
-                    if (r.transform.localScale.z > 4f) r.sharedMaterial = paleta.Lit(ColorAcceso[a]);
-                coche.raiz.SetActive(true);
+                coche.Pintar(paleta.Lit(ColorAcceso[a]));
                 activos[id] = coche;
             }
             coche.Colocar(Punto(cr, a, x - datos.largo_veh / 2), DIR[a], c.est[k], x, paleta);
 
             // View Frustum Culling: si la caja del coche no toca la vista de la cámara, no se dibuja
-            bool ve = planos == null || GeometryUtility.TestPlanesAABB(planos, new Bounds(coche.raiz.transform.position + Vector3.up, new Vector3(4.6f, 2.2f, 4.6f)));
+            bool ve = planos == null || GeometryUtility.TestPlanesAABB(planos, new Bounds(coche.transform.position + Vector3.up, new Vector3(4.6f, 2.2f, 4.6f)));
             foreach (var r in coche.renderers) r.enabled = ve;
             if (ve) visibles++;
         }
@@ -314,11 +322,7 @@ public class Corredor3D : MonoBehaviour
             var e = c.cr[cr];
             for (int a = 0; a < 4; a++)
             {
-                int luz = e.luz[a];
-                focos[cr * 12 + a * 3 + 0].sharedMaterial = paleta.Unlit(luz == 0 ? new Color(1f, 0.1f, 0.1f) : new Color(0.25f, 0.05f, 0.05f));
-                focos[cr * 12 + a * 3 + 1].sharedMaterial = paleta.Unlit(luz == 3 ? new Color(1f, 0.8f, 0.05f) : new Color(0.25f, 0.2f, 0.03f));
-                bool verde = luz == 1 || (luz == 2 && parpadeo);
-                focos[cr * 12 + a * 3 + 2].sharedMaterial = paleta.Unlit(verde ? new Color(0.1f, 1f, 0.3f) : new Color(0.03f, 0.22f, 0.08f));
+                semaforos[cr * 4 + a].Poner(e.luz[a], parpadeo, paleta);
                 detectores[cr * 4 + a].sharedMaterial = paleta.Unlit(e.det[a] == 1 ? new Color(0.1f, 0.95f, 1f) : new Color(0.1f, 0.25f, 0.45f));
             }
         }
