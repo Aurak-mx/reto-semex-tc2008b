@@ -1,0 +1,442 @@
+t,interseccion,accion,detalle
+1.0,A,MANTENER,EO: verde mínimo (g=4 s)
+1.0,C,MANTENER,EO: verde mínimo (g=4 s)
+7.5,A,MANTENER,EO: demanda baja: plan base (g=10 s)
+7.5,C,MANTENER,EO: demanda baja: plan base (g=10 s)
+13.0,C,MANTENER,EO: verde normal (g=16 s)
+14.0,C,MANTENER,EO: demanda baja: plan base (g=16 s)
+15.0,C,MANTENER,EO: verde normal (g=18 s)
+31.5,C,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+31.5,A,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+33.0,A,TERMINAR,EO: mi fila ya pasó y la otra espera (g=36 s)
+40.5,B,MANTENER,EO: verde mínimo (g=4 s)
+42.5,A,MANTENER,NS: verde mínimo (g=4 s)
+47.0,B,MANTENER,EO: demanda baja: plan base (g=10 s)
+49.0,A,MANTENER,NS: demanda baja: plan base (g=10 s)
+53.5,C,TERMINAR,EO: mi fila ya pasó y la otra espera (g=56 s)
+58.0,A,TERMINAR,NS: mi fila ya pasó y la otra espera (g=19 s)
+59.0,B,MANTENER,EO: verde normal (g=22 s)
+63.0,C,MANTENER,NS: verde mínimo (g=4 s)
+67.0,A,FIJAR,"NS 19 s, EO 36 s por 2 ciclos"
+69.5,C,MANTENER,NS: verde normal (g=10 s)
+70.5,C,MANTENER,NS: demanda baja: plan base (g=11 s)
+71.0,B,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+76.5,C,TERMINAR,NS: mi fila ya pasó y la otra espera (g=17 s)
+85.5,C,FIJAR,"NS 17 s, EO 56 s por 2 ciclos"
+94.5,B,TERMINAR,EO: demanda baja: plan base (g=58 s)
+104.0,B,MANTENER,NS: verde mínimo (g=4 s)
+110.5,B,MANTENER,NS: demanda baja: plan base (g=10 s)
+134.5,B,TERMINAR,NS: demanda baja: plan base (g=34 s)
+143.5,B,FIJAR,"NS 34 s, EO 58 s por 2 ciclos"
+201.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+201.5,A,MANTENER,EO: verde mínimo (g=4 s)
+208.0,A,EXTENDER,EO: demanda alta (g=10 s)
+255.5,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+256.0,C,MANTENER,EO: verde mínimo (g=4 s)
+258.0,A,TERMINAR,EO: verde máximo (g=60 s)
+262.5,C,TERMINAR,EO: mi fila ya pasó y la otra espera (g=10 s)
+267.5,A,MANTENER,NS: verde mínimo (g=4 s)
+272.0,C,MANTENER,NS: verde mínimo (g=4 s)
+274.0,A,MANTENER,NS: verde normal (g=10 s)
+276.0,A,TERMINAR,NS: mi fila ya pasó y la otra espera (g=12 s)
+278.5,C,EXTENDER,NS: demanda alta (g=10 s)
+285.0,A,FIJAR,"NS 12 s, EO 60 s por 2 ciclos"
+328.5,C,TERMINAR,NS: verde máximo (g=60 s)
+337.5,C,FIJAR,"NS 60 s, EO 10 s por 2 ciclos"
+351.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+352.0,B,MANTENER,EO: verde mínimo (g=4 s)
+358.5,B,EXTENDER,EO: demanda alta (g=10 s)
+374.5,B,MANTENER,EO: verde normal (g=26 s)
+376.0,B,EXTENDER,EO: demanda alta (g=28 s)
+376.5,B,MANTENER,EO: verde normal (g=28 s)
+378.5,B,EXTENDER,EO: demanda alta (g=30 s)
+379.5,B,MANTENER,EO: verde normal (g=31 s)
+382.5,B,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+383.0,B,EXTENDER,EO: demanda alta (g=34 s)
+408.5,B,TERMINAR,EO: verde máximo (g=60 s)
+418.0,B,MANTENER,NS: verde mínimo (g=4 s)
+424.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+433.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+453.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+453.5,A,MANTENER,EO: verde mínimo (g=4 s)
+460.0,A,MANTENER,EO: verde normal (g=10 s)
+483.5,A,EXTENDER,EO: demanda alta (g=34 s)
+501.5,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+502.0,C,MANTENER,EO: verde mínimo (g=4 s)
+508.5,C,EXTENDER,EO: demanda alta (g=10 s)
+510.0,A,TERMINAR,EO: verde máximo (g=60 s)
+519.5,A,MANTENER,NS: verde mínimo (g=4 s)
+526.0,A,EXTENDER,NS: demanda alta (g=10 s)
+532.0,C,MANTENER,EO: verde normal (g=34 s)
+532.5,C,TERMINAR,EO: la otra fase tiene más demanda (g=34 s)
+542.0,C,MANTENER,NS: verde mínimo (g=4 s)
+547.0,A,MANTENER,NS: verde normal (g=31 s)
+547.5,A,EXTENDER,NS: demanda alta (g=32 s)
+548.5,A,MANTENER,NS: verde normal (g=32 s)
+548.5,C,MANTENER,NS: verde normal (g=10 s)
+550.0,A,TERMINAR,NS: la otra fase tiene más demanda (g=34 s)
+550.5,C,TERMINAR,NS: mi fila ya pasó y la otra espera (g=12 s)
+559.0,A,FIJAR,"NS 34 s, EO 60 s por 2 ciclos"
+559.5,C,FIJAR,"NS 12 s, EO 34 s por 2 ciclos"
+597.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+598.0,B,MANTENER,EO: verde mínimo (g=4 s)
+604.5,B,EXTENDER,EO: demanda alta (g=10 s)
+654.5,B,TERMINAR,EO: verde máximo (g=60 s)
+664.0,B,MANTENER,NS: verde mínimo (g=4 s)
+670.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+675.5,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+676.0,C,MANTENER,EO: verde mínimo (g=4 s)
+679.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+682.5,C,EXTENDER,EO: demanda alta (g=10 s)
+732.5,C,TERMINAR,EO: verde máximo (g=60 s)
+742.0,C,MANTENER,NS: verde mínimo (g=4 s)
+748.5,C,EXTENDER,NS: demanda alta (g=10 s)
+769.5,C,MANTENER,NS: verde normal (g=31 s)
+770.0,C,EXTENDER,NS: demanda alta (g=32 s)
+771.0,C,MANTENER,NS: verde normal (g=32 s)
+771.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+771.5,A,MANTENER,EO: verde mínimo (g=4 s)
+772.5,C,TERMINAR,NS: la otra fase tiene más demanda (g=34 s)
+778.0,A,EXTENDER,EO: demanda alta (g=10 s)
+781.5,C,FIJAR,"NS 34 s, EO 60 s por 2 ciclos"
+801.5,A,MANTENER,EO: verde normal (g=34 s)
+802.0,A,TERMINAR,EO: la otra fase tiene más demanda (g=34 s)
+811.5,A,MANTENER,NS: verde mínimo (g=4 s)
+818.0,A,MANTENER,NS: verde normal (g=10 s)
+827.0,A,TERMINAR,NS: mi fila ya pasó y la otra espera (g=19 s)
+836.0,A,FIJAR,"NS 19 s, EO 34 s por 2 ciclos"
+843.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+844.0,B,MANTENER,EO: verde mínimo (g=4 s)
+850.5,B,EXTENDER,EO: demanda alta (g=10 s)
+900.5,B,TERMINAR,EO: verde máximo (g=60 s)
+910.0,B,MANTENER,NS: verde mínimo (g=4 s)
+916.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+925.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+966.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+966.5,A,MANTENER,EO: verde mínimo (g=4 s)
+973.0,A,EXTENDER,EO: demanda alta (g=10 s)
+993.5,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+994.0,C,MANTENER,EO: verde mínimo (g=4 s)
+1000.5,C,EXTENDER,EO: demanda alta (g=10 s)
+1023.0,A,TERMINAR,EO: verde máximo (g=60 s)
+1024.0,C,MANTENER,EO: verde normal (g=34 s)
+1024.5,C,TERMINAR,EO: la otra fase tiene más demanda (g=34 s)
+1032.5,A,MANTENER,NS: verde mínimo (g=4 s)
+1034.0,C,MANTENER,NS: verde mínimo (g=4 s)
+1039.0,A,EXTENDER,NS: demanda alta (g=10 s)
+1040.5,C,EXTENDER,NS: demanda alta (g=10 s)
+1045.0,A,MANTENER,NS: verde normal (g=16 s)
+1053.0,C,MANTENER,NS: verde normal (g=22 s)
+1063.0,A,TERMINAR,NS: la otra fase tiene más demanda (g=34 s)
+1064.5,C,TERMINAR,NS: la otra fase tiene más demanda (g=34 s)
+1072.0,A,FIJAR,"NS 34 s, EO 60 s por 2 ciclos"
+1073.5,C,FIJAR,"NS 34 s, EO 34 s por 2 ciclos"
+1089.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+1090.0,B,MANTENER,EO: verde mínimo (g=4 s)
+1096.5,B,MANTENER,EO: verde normal (g=10 s)
+1107.0,B,EXTENDER,EO: demanda alta (g=20 s)
+1108.0,B,MANTENER,EO: verde normal (g=22 s)
+1108.5,B,EXTENDER,EO: demanda alta (g=22 s)
+1146.5,B,TERMINAR,EO: verde máximo (g=60 s)
+1156.0,B,MANTENER,NS: verde mínimo (g=4 s)
+1162.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+1171.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+1233.5,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+1234.0,C,MANTENER,EO: verde mínimo (g=4 s)
+1240.5,C,EXTENDER,EO: demanda alta (g=10 s)
+1264.0,C,MANTENER,EO: verde normal (g=34 s)
+1264.5,C,TERMINAR,EO: la otra fase tiene más demanda (g=34 s)
+1274.0,C,MANTENER,NS: verde mínimo (g=4 s)
+1280.5,C,MANTENER,NS: verde normal (g=10 s)
+1284.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+1284.5,A,MANTENER,EO: verde mínimo (g=4 s)
+1291.0,A,EXTENDER,EO: demanda alta (g=10 s)
+1299.0,C,TERMINAR,NS: mi fila ya pasó y la otra espera (g=28 s)
+1308.0,C,FIJAR,"NS 28 s, EO 34 s por 2 ciclos"
+1312.0,A,MANTENER,EO: verde normal (g=31 s)
+1312.5,A,EXTENDER,EO: demanda alta (g=32 s)
+1313.5,A,MANTENER,EO: verde normal (g=32 s)
+1315.0,A,TERMINAR,EO: la otra fase tiene más demanda (g=34 s)
+1324.5,A,MANTENER,NS: verde mínimo (g=4 s)
+1331.0,A,MANTENER,NS: verde normal (g=10 s)
+1335.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+1336.0,B,MANTENER,EO: verde mínimo (g=4 s)
+1340.0,A,TERMINAR,NS: mi fila ya pasó y la otra espera (g=19 s)
+1342.5,B,EXTENDER,EO: demanda alta (g=10 s)
+1349.0,A,FIJAR,"NS 19 s, EO 34 s por 2 ciclos"
+1392.5,B,TERMINAR,EO: verde máximo (g=60 s)
+1402.0,B,MANTENER,NS: verde mínimo (g=4 s)
+1408.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+1417.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+1456.0,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+1456.5,C,MANTENER,EO: verde mínimo (g=4 s)
+1463.0,C,EXTENDER,EO: demanda alta (g=10 s)
+1479.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+1479.5,A,MANTENER,EO: verde mínimo (g=4 s)
+1486.0,A,EXTENDER,EO: demanda alta (g=10 s)
+1486.5,C,MANTENER,EO: verde normal (g=34 s)
+1487.0,C,EXTENDER,EO: demanda alta (g=34 s)
+1488.0,C,EXTENDER,EO: más demanda que la otra fase (g=35 s)
+1489.0,C,EXTENDER,EO: demanda alta (g=36 s)
+1513.0,C,TERMINAR,EO: verde máximo (g=60 s)
+1522.5,C,MANTENER,NS: verde mínimo (g=4 s)
+1529.0,C,MANTENER,NS: verde normal (g=10 s)
+1530.0,C,TERMINAR,NS: mi fila ya pasó y la otra espera (g=11 s)
+1536.0,A,TERMINAR,EO: verde máximo (g=60 s)
+1539.0,C,FIJAR,"NS 11 s, EO 60 s por 2 ciclos"
+1545.5,A,MANTENER,NS: verde mínimo (g=4 s)
+1552.0,A,MANTENER,NS: verde normal (g=10 s)
+1554.0,A,TERMINAR,NS: mi fila ya pasó y la otra espera (g=12 s)
+1563.0,A,FIJAR,"NS 12 s, EO 60 s por 2 ciclos"
+1581.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+1582.0,B,MANTENER,EO: verde mínimo (g=4 s)
+1588.5,B,EXTENDER,EO: demanda alta (g=10 s)
+1638.5,B,TERMINAR,EO: verde máximo (g=60 s)
+1648.0,B,MANTENER,NS: verde mínimo (g=4 s)
+1654.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+1663.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+1705.0,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+1705.5,C,MANTENER,EO: verde mínimo (g=4 s)
+1712.0,C,EXTENDER,EO: demanda alta (g=10 s)
+1731.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+1731.5,A,MANTENER,EO: verde mínimo (g=4 s)
+1738.0,A,EXTENDER,EO: demanda alta (g=10 s)
+1762.0,C,TERMINAR,EO: verde máximo (g=60 s)
+1771.5,C,MANTENER,NS: verde mínimo (g=4 s)
+1778.0,C,EXTENDER,NS: demanda alta (g=10 s)
+1788.0,A,TERMINAR,EO: verde máximo (g=60 s)
+1797.5,A,MANTENER,NS: verde mínimo (g=4 s)
+1799.0,C,MANTENER,NS: verde normal (g=31 s)
+1799.5,C,EXTENDER,NS: demanda alta (g=32 s)
+1800.5,C,MANTENER,NS: verde normal (g=32 s)
+1802.0,C,TERMINAR,NS: la otra fase tiene más demanda (g=34 s)
+1804.0,A,EXTENDER,NS: demanda alta (g=10 s)
+1808.5,A,MANTENER,NS: verde normal (g=14 s)
+1811.0,C,FIJAR,"NS 34 s, EO 60 s por 2 ciclos"
+1827.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+1828.0,A,TERMINAR,NS: la otra fase tiene más demanda (g=34 s)
+1828.0,B,MANTENER,EO: verde mínimo (g=4 s)
+1834.5,B,EXTENDER,EO: demanda alta (g=10 s)
+1837.0,A,FIJAR,"NS 34 s, EO 60 s por 2 ciclos"
+1884.5,B,TERMINAR,EO: verde máximo (g=60 s)
+1894.0,B,MANTENER,NS: verde mínimo (g=4 s)
+1900.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+1909.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+2023.0,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+2023.5,C,MANTENER,EO: verde mínimo (g=4 s)
+2030.0,C,EXTENDER,EO: demanda alta (g=10 s)
+2049.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+2049.5,A,MANTENER,EO: verde mínimo (g=4 s)
+2053.5,C,MANTENER,EO: verde normal (g=34 s)
+2054.0,C,TERMINAR,EO: la otra fase tiene más demanda (g=34 s)
+2056.0,A,EXTENDER,EO: demanda alta (g=10 s)
+2063.5,C,MANTENER,NS: verde mínimo (g=4 s)
+2070.0,C,EXTENDER,NS: demanda alta (g=10 s)
+2073.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+2074.0,B,MANTENER,EO: verde mínimo (g=4 s)
+2077.0,A,MANTENER,EO: verde normal (g=31 s)
+2077.5,A,EXTENDER,EO: demanda alta (g=32 s)
+2078.5,A,MANTENER,EO: verde normal (g=32 s)
+2080.0,A,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+2080.5,B,EXTENDER,EO: demanda alta (g=10 s)
+2082.0,A,EXTENDER,EO: demanda alta (g=36 s)
+2087.5,C,MANTENER,NS: verde normal (g=28 s)
+2094.0,C,TERMINAR,NS: la otra fase tiene más demanda (g=34 s)
+2103.0,C,FIJAR,"NS 34 s, EO 34 s por 2 ciclos"
+2106.0,A,TERMINAR,EO: verde máximo (g=60 s)
+2115.5,A,MANTENER,NS: verde mínimo (g=4 s)
+2122.0,A,MANTENER,NS: verde normal (g=10 s)
+2130.5,B,TERMINAR,EO: verde máximo (g=60 s)
+2140.0,B,MANTENER,NS: verde mínimo (g=4 s)
+2140.5,A,TERMINAR,NS: mi fila ya pasó y la otra espera (g=28 s)
+2146.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+2149.5,A,FIJAR,"NS 28 s, EO 60 s por 2 ciclos"
+2155.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+2263.0,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+2263.5,C,MANTENER,EO: verde mínimo (g=4 s)
+2270.0,C,EXTENDER,EO: demanda alta (g=10 s)
+2293.5,C,MANTENER,EO: verde normal (g=34 s)
+2294.0,C,TERMINAR,EO: la otra fase tiene más demanda (g=34 s)
+2303.5,C,MANTENER,NS: verde mínimo (g=4 s)
+2310.0,C,EXTENDER,NS: demanda alta (g=10 s)
+2319.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+2320.0,B,MANTENER,EO: verde mínimo (g=4 s)
+2321.0,C,MANTENER,NS: verde normal (g=21 s)
+2326.5,B,EXTENDER,EO: demanda alta (g=10 s)
+2334.0,C,TERMINAR,NS: la otra fase tiene más demanda (g=34 s)
+2343.0,C,FIJAR,"NS 34 s, EO 34 s por 2 ciclos"
+2349.5,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+2350.0,A,MANTENER,EO: verde mínimo (g=4 s)
+2350.0,B,MANTENER,EO: verde normal (g=34 s)
+2350.5,B,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+2352.5,B,EXTENDER,EO: demanda alta (g=36 s)
+2356.5,A,EXTENDER,EO: demanda alta (g=10 s)
+2376.5,B,TERMINAR,EO: verde máximo (g=60 s)
+2379.0,A,MANTENER,EO: verde normal (g=32 s)
+2380.5,A,TERMINAR,EO: la otra fase tiene más demanda (g=34 s)
+2386.0,B,MANTENER,NS: verde mínimo (g=4 s)
+2390.0,A,MANTENER,NS: verde mínimo (g=4 s)
+2392.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+2396.5,A,EXTENDER,NS: demanda alta (g=10 s)
+2401.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+2402.0,A,MANTENER,NS: verde normal (g=16 s)
+2413.0,A,TERMINAR,NS: mi fila ya pasó y la otra espera (g=26 s)
+2422.0,A,FIJAR,"NS 26 s, EO 34 s por 2 ciclos"
+2503.0,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+2503.5,C,MANTENER,EO: verde mínimo (g=4 s)
+2510.0,C,EXTENDER,EO: demanda alta (g=10 s)
+2533.5,C,MANTENER,EO: verde normal (g=34 s)
+2534.0,C,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+2536.0,C,EXTENDER,EO: demanda alta (g=36 s)
+2560.0,C,TERMINAR,EO: verde máximo (g=60 s)
+2565.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+2566.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+2566.0,B,MANTENER,EO: verde mínimo (g=4 s)
+2566.5,A,MANTENER,EO: verde mínimo (g=4 s)
+2569.5,C,MANTENER,NS: verde mínimo (g=4 s)
+2572.5,B,EXTENDER,EO: demanda alta (g=10 s)
+2573.0,A,EXTENDER,EO: demanda alta (g=10 s)
+2576.0,C,MANTENER,NS: verde normal (g=10 s)
+2588.5,C,TERMINAR,NS: mi fila ya pasó y la otra espera (g=22 s)
+2595.5,A,MANTENER,EO: verde normal (g=32 s)
+2596.0,B,MANTENER,EO: verde normal (g=34 s)
+2596.5,B,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+2597.0,A,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+2597.5,C,FIJAR,"NS 22 s, EO 60 s por 2 ciclos"
+2598.5,B,EXTENDER,EO: demanda alta (g=36 s)
+2599.0,A,EXTENDER,EO: demanda alta (g=36 s)
+2622.5,B,TERMINAR,EO: verde máximo (g=60 s)
+2623.0,A,TERMINAR,EO: verde máximo (g=60 s)
+2632.0,B,MANTENER,NS: verde mínimo (g=4 s)
+2632.5,A,MANTENER,NS: verde mínimo (g=4 s)
+2638.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+2639.0,A,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+2647.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+2648.0,A,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+2785.5,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+2786.0,C,MANTENER,EO: verde mínimo (g=4 s)
+2792.5,C,EXTENDER,EO: demanda alta (g=10 s)
+2811.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+2812.0,B,MANTENER,EO: verde mínimo (g=4 s)
+2812.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+2812.5,A,MANTENER,EO: verde mínimo (g=4 s)
+2818.5,B,EXTENDER,EO: demanda alta (g=10 s)
+2819.0,A,EXTENDER,EO: demanda alta (g=10 s)
+2842.5,C,TERMINAR,EO: verde máximo (g=60 s)
+2852.0,C,MANTENER,NS: verde mínimo (g=4 s)
+2858.5,C,EXTENDER,NS: demanda alta (g=10 s)
+2860.5,C,MANTENER,NS: verde normal (g=12 s)
+2868.5,B,TERMINAR,EO: verde máximo (g=60 s)
+2869.0,A,TERMINAR,EO: verde máximo (g=60 s)
+2877.5,C,TERMINAR,NS: mi fila ya pasó y la otra espera (g=29 s)
+2878.0,B,MANTENER,NS: verde mínimo (g=4 s)
+2878.5,A,MANTENER,NS: verde mínimo (g=4 s)
+2884.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+2885.0,A,EXTENDER,NS: demanda alta (g=10 s)
+2886.5,C,FIJAR,"NS 29 s, EO 60 s por 2 ciclos"
+2893.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+2895.0,A,MANTENER,NS: verde normal (g=20 s)
+2909.0,A,TERMINAR,NS: la otra fase tiene más demanda (g=34 s)
+2918.0,A,FIJAR,"NS 34 s, EO 60 s por 2 ciclos"
+3057.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+3058.0,B,MANTENER,EO: verde mínimo (g=4 s)
+3064.5,B,EXTENDER,EO: demanda alta (g=10 s)
+3088.5,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+3089.0,C,MANTENER,EO: verde mínimo (g=4 s)
+3095.5,C,EXTENDER,EO: demanda alta (g=10 s)
+3114.5,B,TERMINAR,EO: verde máximo (g=60 s)
+3119.0,C,MANTENER,EO: verde normal (g=34 s)
+3119.5,C,TERMINAR,EO: la otra fase tiene más demanda (g=34 s)
+3124.0,B,MANTENER,NS: verde mínimo (g=4 s)
+3129.0,C,MANTENER,NS: verde mínimo (g=4 s)
+3130.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+3130.5,A,MANTENER,EO: verde mínimo (g=4 s)
+3130.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+3135.5,C,EXTENDER,NS: demanda alta (g=10 s)
+3137.0,A,EXTENDER,EO: demanda alta (g=10 s)
+3139.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+3146.5,C,MANTENER,NS: verde normal (g=21 s)
+3158.0,A,MANTENER,EO: verde normal (g=31 s)
+3158.5,A,EXTENDER,EO: demanda alta (g=32 s)
+3159.5,C,TERMINAR,NS: la otra fase tiene más demanda (g=34 s)
+3159.5,A,MANTENER,EO: verde normal (g=32 s)
+3161.0,A,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+3163.0,A,EXTENDER,EO: demanda alta (g=36 s)
+3168.5,C,FIJAR,"NS 34 s, EO 34 s por 2 ciclos"
+3187.0,A,TERMINAR,EO: verde máximo (g=60 s)
+3196.5,A,MANTENER,NS: verde mínimo (g=4 s)
+3203.0,A,MANTENER,NS: verde normal (g=10 s)
+3208.0,A,TERMINAR,NS: mi fila ya pasó y la otra espera (g=15 s)
+3217.0,A,FIJAR,"NS 15 s, EO 60 s por 2 ciclos"
+3303.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+3304.0,B,MANTENER,EO: verde mínimo (g=4 s)
+3310.5,B,EXTENDER,EO: demanda alta (g=10 s)
+3328.5,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+3329.0,C,MANTENER,EO: verde mínimo (g=4 s)
+3334.0,B,MANTENER,EO: verde normal (g=34 s)
+3334.5,B,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+3335.5,C,EXTENDER,EO: demanda alta (g=10 s)
+3336.5,B,EXTENDER,EO: demanda alta (g=36 s)
+3359.0,C,MANTENER,EO: verde normal (g=34 s)
+3359.5,C,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+3360.5,B,TERMINAR,EO: verde máximo (g=60 s)
+3361.5,C,EXTENDER,EO: demanda alta (g=36 s)
+3370.0,B,MANTENER,NS: verde mínimo (g=4 s)
+3376.5,B,MANTENER,NS: verde normal (g=10 s)
+3377.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=11 s)
+3385.5,C,TERMINAR,EO: verde máximo (g=60 s)
+3386.5,B,FIJAR,"NS 11 s, EO 60 s por 2 ciclos"
+3391.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+3391.5,A,MANTENER,EO: verde mínimo (g=4 s)
+3395.0,C,MANTENER,NS: verde mínimo (g=4 s)
+3398.0,A,EXTENDER,EO: demanda alta (g=10 s)
+3401.5,C,MANTENER,NS: verde normal (g=10 s)
+3402.5,C,TERMINAR,NS: mi fila ya pasó y la otra espera (g=11 s)
+3411.5,C,FIJAR,"NS 11 s, EO 60 s por 2 ciclos"
+3448.0,A,TERMINAR,EO: verde máximo (g=60 s)
+3457.5,A,MANTENER,NS: verde mínimo (g=4 s)
+3464.0,A,EXTENDER,NS: demanda alta (g=10 s)
+3486.5,A,MANTENER,NS: verde normal (g=32 s)
+3488.0,A,TERMINAR,NS: la otra fase tiene más demanda (g=34 s)
+3497.0,A,FIJAR,"NS 34 s, EO 60 s por 2 ciclos"
+3552.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+3553.0,B,MANTENER,EO: verde mínimo (g=4 s)
+3559.5,B,EXTENDER,EO: demanda alta (g=10 s)
+3577.5,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+3578.0,C,MANTENER,EO: verde mínimo (g=4 s)
+3584.5,C,EXTENDER,EO: demanda alta (g=10 s)
+3609.5,B,TERMINAR,EO: verde máximo (g=60 s)
+3619.0,B,MANTENER,NS: verde mínimo (g=4 s)
+3625.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=10 s)
+3634.5,B,FIJAR,"NS 10 s, EO 60 s por 2 ciclos"
+3634.5,C,TERMINAR,EO: verde máximo (g=60 s)
+3644.0,C,MANTENER,NS: verde mínimo (g=4 s)
+3650.5,C,EXTENDER,NS: demanda alta (g=10 s)
+3671.5,C,MANTENER,NS: verde normal (g=31 s)
+3672.0,C,EXTENDER,NS: demanda alta (g=32 s)
+3673.0,C,MANTENER,NS: verde normal (g=32 s)
+3674.5,C,TERMINAR,NS: la otra fase tiene más demanda (g=34 s)
+3683.5,C,FIJAR,"NS 34 s, EO 60 s por 2 ciclos"
+3709.0,A,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+3709.5,A,MANTENER,EO: verde mínimo (g=4 s)
+3716.0,A,EXTENDER,EO: demanda alta (g=10 s)
+3737.0,A,MANTENER,EO: verde normal (g=31 s)
+3737.5,A,EXTENDER,EO: demanda alta (g=32 s)
+3738.5,A,MANTENER,EO: verde normal (g=32 s)
+3740.0,A,TERMINAR,EO: la otra fase tiene más demanda (g=34 s)
+3749.5,A,MANTENER,NS: verde mínimo (g=4 s)
+3756.0,A,MANTENER,NS: verde normal (g=10 s)
+3767.5,A,TERMINAR,NS: mi fila ya pasó y la otra espera (g=22 s)
+3776.5,A,FIJAR,"NS 22 s, EO 34 s por 2 ciclos"
+3798.5,B,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+3799.0,B,MANTENER,EO: verde mínimo (g=4 s)
+3805.5,B,MANTENER,EO: demanda baja: plan base (g=10 s)
+3828.0,B,MANTENER,EO: verde normal (g=32 s)
+3829.5,B,EXTENDER,EO: más demanda que la otra fase (g=34 s)
+3855.5,B,TERMINAR,EO: verde máximo (g=60 s)
+3865.0,B,MANTENER,NS: verde mínimo (g=4 s)
+3871.5,B,MANTENER,NS: demanda baja: plan base (g=10 s)
+3873.5,B,TERMINAR,NS: mi fila ya pasó y la otra espera (g=12 s)
+3882.5,B,FIJAR,"NS 12 s, EO 60 s por 2 ciclos"
+3895.5,C,EVALUAR,terminó la permanencia: este ciclo decide con la regla actuada
+3896.0,C,MANTENER,EO: verde mínimo (g=4 s)
