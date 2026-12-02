@@ -20,7 +20,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 SALIDA = os.path.join(AQUI, "..", "resultados")
 REPLAYS = os.path.join(SALIDA, "replays")
 UNITY = os.path.join(AQUI, "..", "unity", "InterseccionSEMEX", "Assets", "StreamingAssets")
-COLOR = {"fija": "#8a8a8a", "actuada": "#1f77b4", "actuada_perm": "#9467bd", "split": "#ff7f0e", "qlearning": "#2ca02c"}
+COLOR = {"fija": "#8a8a8a", "actuada": "#1f77b4", "actuada_perm": "#9467bd", "split": "#ff7f0e", "qlearning": "#2ca02c", "mixta": "#d62728"}
 N = sim.PARAMETROS["n_cruces"]
 LETRAS = sim.LETRAS[:N]
 Q_TABLA = None
@@ -81,7 +81,7 @@ def experimento_principal():
     filas = []
     for e in orden:
         base = df[(df.escenario == e) & (df.politica == "fija")]
-        for pol in ["actuada", "split", "qlearning"]:
+        for pol in [p for p in sim.POLITICAS if p != "fija"]:
             otra = df[(df.escenario == e) & (df.politica == pol)]
             fila = {
                 "escenario": e, "politica": pol,

@@ -127,3 +127,17 @@ def test_actuada_con_permanencia_mantiene_la_decision_2_ciclos():
         eo = [g for eje, g, _ in ctrl.verdes_dados if eje == "EO"]
         # el ciclo que decide y los 2 que repiten dan el mismo verde (± 1 s por redondeo)
         assert any(abs(eo[k] - eo[k + 1]) <= 1 and eo[k + 1] == eo[k + 2] for k in range(len(eo) - 2)), (ctrl.letra, eo)
+
+
+def test_mixta_es_la_fija_sin_pico_y_actuada_en_el_pico():
+    # sin pico (Baja) la mixta da exactamente los mismos verdes que la fija
+    fija = correr("fija", "Baja")
+    mixta = correr("mixta", "Baja")
+    for a, b in zip(fija.controladores, mixta.controladores):
+        assert [round(g, 1) for _, g, _ in a.verdes_dados] == [round(g, 1) for _, g, _ in b.verdes_dados]
+        assert b.cambios_modo == 0
+    # en el guion A entra a modo pico durante el pico y regresa a la fija al acabar
+    m = sim.correr(dict(sim.PARAMETROS, **sim.PARAMETROS_GUION, demanda=sim.GUION, politica="mixta", seed=0))
+    modos = [(t, tipo) for t, _, tipo, _ in m.controladores[0].eventos if tipo.startswith("MODO")]
+    assert [tipo for _, tipo in modos] == ["MODO PICO", "MODO FIJA"]
+    assert 600 <= modos[0][0] <= 1200 and modos[1][0] >= 1200

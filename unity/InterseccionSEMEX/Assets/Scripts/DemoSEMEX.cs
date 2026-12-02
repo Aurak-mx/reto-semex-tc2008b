@@ -2,7 +2,7 @@
 // la misma demanda y las mismas llegadas (misma semilla) con dos políticas al
 // mismo tiempo, en pantalla dividida en dos bandas.
 //   Arriba: A. Tiempos fijos (baseline, con el mismo desfase entre intersecciones)
-//   Abajo:  la política adaptativa elegida (B actuada, C split coordinado o D Q-Learning)
+//   Abajo:  la política adaptativa elegida (B actuada, C split coordinado o la mixta, la propuesta)
 // Los datos vienen de los JSON que deja Python en StreamingAssets (integración fuera de línea).
 //
 // Controles: 1-5 escenario (5 = guion SEMEX) | Q/W/E política de abajo | Tab intersección en foco
@@ -30,15 +30,15 @@ public class DemoSEMEX : MonoBehaviour
 
     static readonly string[] ESCENARIOS = { "baja", "media", "alta", "alta_balanceada", "guion_semex" };
     static readonly string[] NOMBRE_ESC = { "Baja", "Media", "Alta (pico)", "Alta balanc.", "Guion SEMEX" };
-    static readonly string[] POLITICAS = { "actuada", "split", "qlearning" };
-    static readonly string[] NOMBRE_POL = { "B. Actuada", "C. Split coord.", "D. Q-Learning" };
+    static readonly string[] POLITICAS = { "actuada", "split", "mixta" };
+    static readonly string[] NOMBRE_POL = { "B. Actuada", "C. Split coord.", "Mixta" };
     static readonly string[] ESTADOS = { "circulando", "desacelerando", "detenido", "esperando", "cruzando" };
     static readonly string[] VISTAS = { "corredor", "cenital", "intersección", "nivel de calle" };
     static readonly float[] VELOCIDADES = { 1, 2, 5, 10, 20 };
     static readonly Color[] COLOR_CRUCE = { new(1f, 0.62f, 0.2f), new(0.25f, 0.85f, 0.8f), new(0.95f, 0.45f, 0.75f), Color.white };
     const float BARRA = 66;
 
-    int escenario = 2, politica = 1, vel = 2, vista = 0, foco = 0;
+    int escenario = 2, politica = 2, vel = 2, vista = 0, foco = 0;
     float t = 1;
     bool pausa;
     Paleta paleta;
