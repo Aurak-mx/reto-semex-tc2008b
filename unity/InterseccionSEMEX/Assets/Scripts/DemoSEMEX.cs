@@ -341,7 +341,7 @@ public class DemoSEMEX : MonoBehaviour
         Caja(new Rect(0, 0, w, BARRA), new Color(0, 0, 0, 0.8f));
         int min = (int)t / 60, seg = (int)t % 60;
         GUI.Label(new Rect(12, 6, 760, 24), $"<b>Reto SEMEX · Corredor García Roel (Int. 02 → 03 → 04)</b>   t = {min:00}:{seg:00}   ×{VELOCIDADES[vel]}{(pausa ? "  ⏸" : "")}   {modo}", normal);
-        Comparacion(new Rect(w - 640, 4, 630, 28));
+        Comparacion(new Rect(w - 800, 4, 790, 28));
         float bx = 12;
         for (int k = 0; k < ESCENARIOS.Length; k++)
             if (GUI.Toggle(new Rect(bx + k * 112, 36, 108, 24), escenario == k, $"{k + 1} {NOMBRE_ESC[k]}", "Button") && escenario != k) { escenario = k; Cargar(); }
@@ -384,8 +384,12 @@ public class DemoSEMEX : MonoBehaviour
     {
         var a = arriba.CuadroEn(t);
         var b = abajo.CuadroEn(t);
-        string mejora = a.wprom > 0 ? $"{(a.wprom - b.wprom) / a.wprom * 100:+0;-0}%" : "–";
-        GUI.Label(r, $"Espera promedio: fija {a.wprom:0.0} s → {abajo.datos.nombre_politica} {b.wprom:0.0} s  ({mejora})", grande);
+        // negativo = la propuesta espera menos que la fija
+        string mejora = a.wprom > 0 ? $"{(b.wprom - a.wprom) / a.wprom * 100:+0;−0;0} %" : "–";
+        int fa = 0, fb = 0;
+        foreach (var e in a.cr) foreach (var q in e.Q) fa += q;
+        foreach (var e in b.cr) foreach (var q in e.Q) fb += q;
+        GUI.Label(r, $"Espera: fija {a.wprom:0.0} s → {NOMBRE_POL[politica]} {b.wprom:0.0} s ({mejora})   ·   Fila: {fa} → {fb}", grande);
     }
 
     void Banda(Corredor3D c, Rect r)
@@ -402,6 +406,18 @@ public class DemoSEMEX : MonoBehaviour
         GUI.Label(new Rect(r.x + 16, r.y + 29, 750, 22),
             $"Espera prom.: <b>{cu.wprom:0.0} s</b>   Salieron: <b>{cu.proc}</b>   Fila total: <b>{filaTotal}</b>   " +
             $"<color=#aaaaaa>{(d.W_final > 0 ? $"Hora completa: {d.W_final:0.0} s · " : "")}VFC {c.visibles}/{c.totales} coches dibujados</color>", chico);
+
+        // modo de cada cruce: gris = plan fijo, azul = modo pico de la mixta
+        if (d.politica == "fija" || d.politica == "mixta")
+        {
+            for (int k = 0; k < c.N; k++)
+            {
+                bool pico = cu.cr[k].modo == "pico";
+                var caja = new Rect(r.x + 776 + k * 168, r.y + 6, 160, 46);
+                Caja(caja, pico ? new Color(0.16f, 0.47f, 0.84f, 0.95f) : new Color(0.30f, 0.32f, 0.36f, 0.9f));
+                GUI.Label(caja, $"<color=#ffffff>{Corredor3D.LETRAS[k]} · {(pico ? "MODO PICO" : "FIJO")}</color>", grande);
+            }
+        }
 
         // tabla del corredor: un renglón por intersección
         float th = 20 * (c.N + 1) + 10;

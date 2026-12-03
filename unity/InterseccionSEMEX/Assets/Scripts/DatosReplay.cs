@@ -20,6 +20,7 @@ public class EstadoCruce
     public int[] verdes;     // plan vigente: verde NS y verde EO (s); 0 si la política no usa plan
     public float aviso;      // D_aviso más alto que le mandó un vecino
     public int perm;         // s para que el split pueda volver a cambiar el plan (-1: no aplica)
+    public string modo;      // fija o pico en la mixta; si no, el nombre de la política
 }
 
 [Serializable]
