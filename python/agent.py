@@ -98,7 +98,7 @@ modelos = {"fija": None, "adaptativa": None, "escenario": None, "politica": None
 def paso_de_simulacion(peticion):
     """Recibe lo que mandó Unity y regresa la respuesta (diccionarios)."""
     escenario = peticion.get("escenario", "alta")
-    politica = peticion.get("politica", "split")
+    politica = peticion.get("politica", "mixta")
     cuantos = max(1, min(int(peticion.get("cuantos", 1)), 30))
 
     # primer paso, o cambiaron el escenario o la política en Unity: modelos nuevos

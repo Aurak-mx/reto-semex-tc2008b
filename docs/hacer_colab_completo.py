@@ -40,7 +40,7 @@ EXPLICA = [
     ("## 2.5 Heurísticas (políticas B, B' y C)",
      "El indicador de demanda junta lo que mide el detector: `D = w_q·Q/Q_ref + w_o·O/100 + w_v·V/V_ref`.\n\n"
      "- **B. Actuada:** cada medio segundo decide si alarga o corta el verde.\n"
-     "- **C. Split coordinado (nuestra propuesta):** ciclo fijo de 80 s; cada 5 min revisa la demanda y mueve hasta 10 s de verde a la fase cargada. "
+     "- **C. Split coordinado:** ciclo fijo de 80 s; cada 5 min revisa la demanda y mueve hasta 10 s de verde a la fase cargada. "
      "Usa el **aviso** del vecino (lo que A le va a mandar a B)."),
     ("## 2.6 Q-Learning (política D)",
      "**Estado:** qué eje está en verde, nivel de fila de ese eje, nivel de fila del otro eje y cuánto lleva en verde. "
@@ -50,12 +50,17 @@ EXPLICA = [
      "Ciclo **percibe → decide → actúa**: lee los mensajes de sus 4 detectores y el aviso del vecino, decide con su política y manda el color a sus semáforos. "
      "La secuencia verde → verde intermitente → amarillo → todo rojo nunca se salta.\n\n"
      "**B' (actuada con permanencia)** está en `nuevo_ciclo_perm`: un ciclo decide con la regla actuada y los **2 ciclos siguientes repiten esos verdes**, "
-     "como pidió Rodolfo (\"ya que tomaron una decisión, permanezcan así al menos uno o dos ciclos\")."),
+     "como pidió Rodolfo (\"ya que tomaron una decisión, permanezcan así al menos uno o dos ciclos\").\n\n"
+     "**Mixta (nuestra propuesta)** está en `revisar_pico`: el controlador trabaja con los tiempos fijos y cada 0.5 s revisa el promedio de D de cada eje "
+     "en el último minuto. Si un eje llega a **D ≥ 3.0** y el otro tiene menos de la mitad, entra a **modo pico** y usa la regla de B. "
+     "Regresa a los tiempos fijos cuando los dos ejes bajan de D = 1.0 y ya pasaron al menos 2 min."),
     ("## 2.8 Modelo: el corredor",
      "Junta todo. En cada paso de 0.5 s: llegan coches (Poisson, **solo dependen de la semilla**, así todas las políticas reciben los mismos), "
      "los coches perciben y se mueven, pasan a la siguiente intersección, los detectores mandan mensajes, los controladores se avisan y deciden."),
     ("## 2.9 Métricas",
-     "`W_prom` espera promedio del corredor, `W_A/W_B/W_C` espera en cada intersección, `Q_prom` y `Q_max` fila, `throughput` veh/h que salen. "
+     "`W_prom` espera promedio por coche en todo el corredor (solo los que terminaron; `W_todos` incluye a los que siguen adentro), "
+     "`W_A/W_B/W_C` espera en cada intersección, `Q_prom` y `Q_max` fila de los 12 accesos, `throughput` veh/h que salen, `T_recorrido` tiempo de recorrido. "
+     "`pct_ciclos_cambian`: % de ciclos en que el verde de García Roel cambia más de 1 s contra el anterior. "
      "Solo cuentan los coches que llegaron después del calentamiento (5 min)."),
     ("## 2.10 Escenarios (aforos reales de SEMEX, veh/h)",
      "Baja, Media, Alta (hora pico real 17:30–18:30) y Alta balanceada (todos los accesos iguales, sirve de control). "
@@ -79,11 +84,12 @@ Lo que A desfoga por García Roel le llega a B, y lo de B a C.
 
 | | Política | Tipo |
 |---|---|---|
-| A | Tiempos fijos | lo que hay hoy (base) |
+| A | Tiempos fijos | lo que hay hoy (**caso base**) |
 | B | Actuada | heurística, decide cada 0.5 s |
 | B' | Actuada con permanencia | la misma B, pero mantiene su decisión 2 ciclos |
-| **C** | **Split coordinado** | **heurística: nuestra propuesta** |
+| C | Split coordinado | heurística, reparte el verde cada 5 min |
 | D | Q-Learning | aprendizaje por refuerzo |
+| **Mixta** | **Fija + B solo en el pico** | **nuestra propuesta** |
 
 **Cómo usarlo:** *Entorno de ejecución → Ejecutar todo*. Tarda unos 15 min (entrenar el Q-Learning y los experimentos son lo más largo). Cada sección dice cuánto tarda.
 
@@ -107,7 +113,7 @@ for (titulo, texto), bloque in zip(EXPLICA, secciones):
 
 # =====================================================================================
 md("""
-## 3. Una corrida: la hora pico con nuestra propuesta
+## 3. Una corrida: la hora pico con nuestra propuesta (mixta)
 
 1 h simulada (más 5 min de calentamiento), pasos de 0.5 s. Tarda ~15 s.
 """)
@@ -119,18 +125,18 @@ pd.set_option("display.max_columns", 30)
 pd.DataFrame({(esc, LETRAS[c]): d for esc, lista in ESCENARIOS.items() for c, d in enumerate(lista)}).T.fillna("de la vecina")
 """)
 code("""
-m = correr(dict(PARAMETROS, politica="split", demanda=ESCENARIOS["Alta"], seed=0))
+m = correr(dict(PARAMETROS, politica="mixta", demanda=ESCENARIOS["Alta"], seed=0))
 r = metricas(m)
-pd.Series({k: r[k] for k in ["llegaron", "terminaron", "W_prom", "W_A", "W_B", "W_C", "Q_prom", "Q_max", "throughput", "conflictos", "encimados", "cambios_plan"]}).round(1)
+pd.Series({k: r[k] for k in ["llegaron", "terminaron", "W_prom", "W_A", "W_B", "W_C", "Q_prom", "Q_max", "throughput", "T_recorrido", "conflictos", "encimados", "cambios_modo", "min_pico"]}).round(1)
 """)
 md("**Mensaje `INFORM` de cada detector de B a su controlador** (volumen V, ocupación O, fila Q de la última ventana):")
 code("pd.DataFrame(m.controladores[1].buzon).T.round(1)")
 md("**Avisos que recibió B de sus vecinos:** lo que A le manda por el Oeste y lo que C le manda por el Este.")
 code("pd.DataFrame(m.controladores[1].avisos).T.round(2)")
-md("**Bitácora del controlador:** revisa el plan cada 300 s (permanencia mínima) y solo lo cambia si una fase rebasa el umbral.")
+md("**Bitácora del controlador:** cuándo cada intersección entra a modo pico (MODO PICO) y cuándo regresa a los tiempos fijos (MODO FIJA).")
 code("""
 ev = pd.DataFrame([e for c in m.controladores for e in c.eventos], columns=["t (s)", "intersección", "acción", "detalle"])
-ev.sort_values("t (s)").head(15)
+ev[ev["acción"].str.startswith("MODO")].sort_values("t (s)")
 """)
 
 # =====================================================================================
@@ -142,13 +148,13 @@ md("""
 - **Cuadro azul:** coche avanzando. **Cuadro rojo:** coche parado en la fila.
 - **Puntos en cada cruce:** el semáforo de cada acceso (rojo, verde, amarillo).
 - **Texto abajo de cada cruce:** fase en verde, verde de García Roel en el plan, fila y lo que decidió el controlador.
-- La animación empieza en el **minuto 8**: la propuesta no puede cambiar nada en los primeros 5 min (permanencia), así que antes se ve igual que la fija.
+- La animación empieza en el **minuto 8**, cuando la fila de la hora pico ya se formó.
 """)
 code(open(f"{S}/celda_viz.py", encoding="utf-8").read().replace("plan = f\"verde G. Roel {cr['verdes'][1]} s\" if cr[\"verdes\"][1] else f\"{cr['tf']:.0f} s en verde\"",
      "plan = f\"verde G. Roel {cr['verdes'][1]} s\" if cr[\"verdes\"][1] else f\"{cr['tf']:.0f} s en verde (decide en vivo)\""), form=True)
 code("""
 ESCENARIO_2D = "Alta"        #@param ["Baja", "Media", "Alta", "Alta balanceada"]
-POLITICA_ABAJO = "split"     #@param ["split", "actuada_perm", "actuada", "qlearning"]
+POLITICA_ABAJO = "mixta"     #@param ["mixta", "actuada", "split", "actuada_perm", "qlearning"]
 MINUTOS_2D = 20              #@param {type:"integer"}
 base = dict(PARAMETROS, demanda=ESCENARIOS[ESCENARIO_2D], seed=0, calentamiento=0,
             duracion=MINUTOS_2D * 60, grabar=MINUTOS_2D * 60, q_tabla=globals().get("Q"))
@@ -248,28 +254,19 @@ for g, nombre in enumerate(["< 20 s", "20-40 s", "> 40 s"]):
 
 # =====================================================================================
 md("""
-## 6. Experimentos: 4 escenarios × 5 políticas × varias semillas
+## 6. Experimentos: 4 escenarios × 6 políticas × varias semillas
 
-Cada corrida es 1 h simulada. Con `N_SEMILLAS = 3` son 60 corridas (~6–8 min en Colab). Para el reporte final usamos 10 semillas (~25 min).
+Cada corrida es 1 h simulada. Con `N_SEMILLAS = 3` son 72 corridas (~8–10 min en Colab). Para el reporte final usamos 10 semillas (~30 min).
 """)
 code("""
 import multiprocessing as mp, time
 N_SEMILLAS = 3   #@param {type:"integer"}
 ORDEN = ["Baja", "Media", "Alta", "Alta balanceada"]
 
-def cambios_de_verde(m):
-    # cuántas veces cambió la duración del verde de un ciclo al siguiente (más de 1 s), por intersección y por hora
-    total = 0
-    for c in m.controladores:
-        for eje in ["NS", "EO"]:
-            g = [v[1] for v in c.verdes_dados if v[0] == eje]
-            total += sum(abs(a - b) > 1 for a, b in zip(g, g[1:]))
-    return total / len(m.controladores) / ((m.p.duracion + m.p.calentamiento) / 3600)
-
 def una_corrida(tarea):
     esc, pol, seed = tarea
     m = correr(dict(PARAMETROS, politica=pol, demanda=ESCENARIOS[esc], seed=seed, q_tabla=Q))
-    return {"escenario": esc, "politica": pol, "semilla": seed, **metricas(m), "cambios_verde_h": cambios_de_verde(m)}
+    return {"escenario": esc, "politica": pol, "semilla": seed, **metricas(m)}
 
 tareas = [(e, p, s) for e in ORDEN for p in POLITICAS for s in range(N_SEMILLAS)]
 t0 = time.time()
@@ -285,7 +282,7 @@ Rodolfo preguntó si había algo que favoreciera a la B. Las llegadas solo depen
 code("""
 llegaron = corridas.pivot_table(index=["escenario", "semilla"], columns="politica", values="llegaron")[list(POLITICAS)]
 llegaron = llegaron.rename(columns=POLITICAS).reindex(ORDEN, level=0)
-print("¿Mismos coches en las 5 políticas, en cada escenario y semilla?", bool((llegaron.nunique(axis=1) == 1).all()))
+print("¿Mismos coches en todas las políticas, en cada escenario y semilla?", bool((llegaron.nunique(axis=1) == 1).all()))
 llegaron
 """)
 md("### 6.2 Espera promedio del corredor (s)")
@@ -302,7 +299,7 @@ mejora = (1 - W.div(W["A. Tiempos fijos"], axis=0)) * 100
 mejora.drop(columns="A. Tiempos fijos").style.format("{:+.0f} %").background_gradient(cmap="RdYlGn", vmin=-60, vmax=60, axis=None)
 """)
 code("""
-ax = W.plot.bar(rot=0, figsize=(11, 3.8), logy=True, color=["#8a8a8a", "#1f77b4", "#9467bd", "#ff7f0e", "#2ca02c"])
+ax = W.plot.bar(rot=0, figsize=(11, 3.8), logy=True, color=["#8a8a8a", "#1f77b4", "#9467bd", "#ff7f0e", "#2ca02c", "#d62728"])
 ax.set_ylabel("espera promedio (s, escala log)")
 ax.set_title(f"Espera promedio del corredor ({N_SEMILLAS} semillas)")
 plt.tight_layout(); plt.show()
@@ -317,37 +314,40 @@ alta.round(1)
 """)
 md("### 6.5 Otras métricas (promedio de las semillas)")
 code("""
-cols = ["W_prom", "W_todos", "Q_prom", "Q_max", "throughput", "T_recorrido", "cambios_verde_h"]
+cols = ["W_prom", "W_todos", "Q_prom", "Q_max", "throughput", "T_recorrido", "pct_ciclos_cambian"]
 corridas.groupby(["escenario", "politica"])[cols].mean().reindex(pd.MultiIndex.from_product([ORDEN, list(POLITICAS)])).round(1)
 """)
 
 # =====================================================================================
 md("""
-## 7. Permanencia mínima: ¿por qué no proponemos la B?
+## 7. Estabilidad: ¿por qué no proponemos la B pura?
 
 Rodolfo pidió que, ya que se toma una decisión, **se mantenga al menos 1 o 2 ciclos completos**, porque un semáforo que cambia todo el tiempo vuelve locos a los automovilistas.
 
-- **B** decide cada 0.5 s y **cambia el verde casi en cada ciclo**. Por eso baja tanto la espera en la hora pico.
+- **B** decide cada 0.5 s y **cambia el verde en casi la mitad de los ciclos, haya pico o no**. Por eso baja tanto la espera en la hora pico.
 - **B'** es la misma regla pero **mantiene su decisión 2 ciclos** (lo que pidió Rodolfo).
-- **C** (nuestra propuesta) cambia como mucho cada 5 min y solo si una fase rebasa el umbral.
+- **C** cambia como mucho cada 5 min y solo si una fase rebasa el umbral.
+- **Mixta** (nuestra propuesta) es la fija mientras no hay pico (0 % de cambios) y solo en el pico usa la B.
 
-La tabla compara **cuántas veces por hora cambia la duración del verde** contra la mejora en espera:
+La tabla compara el **% de ciclos en que cambia el verde de García Roel** contra la mejora en espera:
 """)
 code("""
-cambios = tabla("cambios_verde_h")
+cambios = tabla("pct_ciclos_cambian")
 resumen = pd.DataFrame({
-    "cambios de verde por hora (Alta)": cambios.loc["Alta"],
+    "% ciclos que cambian (Baja)": cambios.loc["Baja"],
+    "% ciclos que cambian (Alta)": cambios.loc["Alta"],
     "mejora en Alta": mejora.loc["Alta"],
     "mejora en Media": mejora.loc["Media"],
     "mejora en Alta balanceada": mejora.loc["Alta balanceada"],
     "peor caso": mejora.min(),
 })
-resumen.style.format({"cambios de verde por hora (Alta)": "{:.0f}", **{c: "{:+.0f} %" for c in resumen.columns[1:]}}) \\
-    .background_gradient(cmap="RdYlGn", vmin=-60, vmax=60, subset=list(resumen.columns[1:]))
+resumen.style.format({**{c: "{:.0f} %" for c in resumen.columns[:2]}, **{c: "{:+.0f} %" for c in resumen.columns[2:]}}) \\
+    .background_gradient(cmap="RdYlGn", vmin=-60, vmax=60, subset=list(resumen.columns[2:]))
 """)
 md("""
-**Cómo leerla:** B gana en la hora pico porque cambia el semáforo decenas de veces por hora. Cuando la obligamos a respetar la permanencia (B'),
-sigue mejorando en la hora pico pero **empeora en tráfico medio y parejo**. **C es la única que nunca empeora** (su peor caso es 0 %) y respeta la permanencia.
+**Cómo leerla:** B gana en la hora pico porque cambia el verde en casi la mitad de los ciclos, y por lo mismo empeora con tráfico parejo.
+Cuando la obligamos a respetar la permanencia (B'), **empeora en tráfico medio y parejo**. C nunca empeora, pero en la hora pico mejora poco.
+**La mixta no cambia nada sin pico, nunca queda peor que la fija en promedio y en la hora pico baja la espera a la mitad.**
 """)
 
 # =====================================================================================
@@ -355,19 +355,19 @@ md("""
 ## 8. Guion SEMEX: normal → sube → baja
 
 La demo que pidió Rodolfo (30 min): 0–10 min tráfico bajo, 10–20 min García Roel sube a 1,050 veh/h en A, 20–30 min vuelve a bajar.
-Con tráfico normal **no debe cambiar nada**; al subir se alarga el verde de García Roel (primero A, luego B y C) y al bajar se regresa.
+Con tráfico normal **no debe cambiar nada**; al subir se alarga el verde de García Roel y al bajar se regresa.
 """)
 code("""
 guion = {}
-for pol in ["fija", "actuada_perm", "split"]:
+for pol in ["fija", "actuada", "mixta"]:
     guion[pol] = correr(dict(PARAMETROS, **PARAMETROS_GUION, demanda=GUION, politica=pol, seed=0))
 
 fig, axes = plt.subplots(2, 1, figsize=(11, 6), sharex=True)
-colores = {"fija": "#8a8a8a", "actuada_perm": "#9467bd", "split": "#ff7f0e"}
+colores = {"fija": "#8a8a8a", "actuada": "#1f77b4", "mixta": "#d62728"}
 for pol, m in guion.items():
     for c, estilo in zip(range(3), ["-", "--", ":"]):
         vd = [(t0 + g, g) for eje, g, t0 in m.controladores[c].verdes_dados if eje == "EO"]
-        if pol != "actuada_perm" or c == 0:
+        if pol != "actuada" or c == 0:
             axes[0].step([t / 60 for t, _ in vd], [g for _, g in vd], where="post", ls=estilo, color=colores[pol],
                          label=f"{POLITICAS[pol]} · {LETRAS[c]}")
     serie = pd.Series(m.fila_t).rolling(30, min_periods=1).mean()
@@ -378,12 +378,12 @@ axes[0].set_ylabel("verde de García Roel (s)"); axes[0].legend(fontsize=7, ncol
 axes[1].set_ylabel("fila total (veh)"); axes[1].set_xlabel("tiempo (min)"); axes[1].legend(fontsize=8)
 plt.tight_layout(); plt.show()
 
-pd.DataFrame({POLITICAS[p]: {k: metricas(m)[k] for k in ["llegaron", "W_prom", "Q_prom", "Q_max", "cambios_plan"]} for p, m in guion.items()}).T.round(1)
+pd.DataFrame({POLITICAS[p]: {k: metricas(m)[k] for k in ["llegaron", "W_prom", "Q_prom", "Q_max", "pct_ciclos_cambian", "cambios_modo"]} for p, m in guion.items()}).T.round(1)
 """)
-md("Bitácora de la propuesta en el guion (cuándo cambia el plan y por qué):")
+md("Bitácora de la mixta en el guion (cuándo cada intersección entra y sale del modo pico):")
 code("""
-ev = pd.DataFrame([e for c in guion["split"].controladores for e in c.eventos], columns=["t (s)", "intersección", "acción", "detalle"])
-ev[ev["acción"] != "MANTENER"].sort_values("t (s)")
+ev = pd.DataFrame([e for c in guion["mixta"].controladores for e in c.eventos], columns=["t (s)", "intersección", "acción", "detalle"])
+ev[ev["acción"].str.startswith("MODO")].sort_values("t (s)")
 """)
 
 # =====================================================================================
@@ -408,21 +408,23 @@ seg
 md("## 10. Conclusiones (se calculan con los resultados de arriba)")
 code("""
 from IPython.display import Markdown
-c, b, bp, d = "C. Split coordinado", "B. Adaptativa actuada", "B'. Actuada con permanencia", "D. Q-Learning"
+x, c, b, bp, d = POLITICAS["mixta"], POLITICAS["split"], POLITICAS["actuada"], POLITICAS["actuada_perm"], POLITICAS["qlearning"]
+F = "A. Tiempos fijos"
 def fmt(v):   # v = % de mejora contra tiempos fijos
     return "sin cambio" if abs(v) < 0.5 else f"{abs(v):.0f} % menos espera" if v > 0 else f"{abs(v):.0f} % más espera"
 Markdown(f'''
-**Nuestra propuesta es la C (Split coordinado), una heurística con volumen, ocupación y fila en ventanas de observación.**
+**Caso base:** tiempos fijos (ciclo de 80 s, 34 s de verde por eje). **Medida:** espera promedio por coche en todo el corredor, con los mismos coches para todas las políticas.
 
-1. **Hora pico (Alta):** la espera del corredor baja de **{W.loc['Alta', 'A. Tiempos fijos']:.0f} s a {W.loc['Alta', c]:.0f} s ({fmt(mejora.loc['Alta', c])})**,
-   con solo **{cambios.loc['Alta', c]:.0f} cambios de verde por hora** por intersección.
-2. **En el resto de los escenarios:** Baja {fmt(mejora.loc['Baja', c])}, Media {fmt(mejora.loc['Media', c])}, Alta balanceada {fmt(mejora.loc['Alta balanceada', c])}.
-   Con poco tráfico o tráfico parejo deja el plan base, así que no le hace daño al corredor.
-3. **La B gana en la hora pico ({fmt(mejora.loc['Alta', b])})**, pero cambia el verde **{cambios.loc['Alta', b]:.0f} veces por hora** y empeora con tráfico parejo
+**Nuestra propuesta es la mixta: tiempos fijos, y la actuada (B) solo mientras hay pico.**
+
+1. **Hora pico (Alta):** la espera del corredor baja de **{W.loc['Alta', F]:.0f} s a {W.loc['Alta', x]:.0f} s ({fmt(mejora.loc['Alta', x])})**.
+2. **Sin pico no cambia nada:** Baja {fmt(mejora.loc['Baja', x])}, Alta balanceada {fmt(mejora.loc['Alta balanceada', x])},
+   con {cambios.loc['Baja', x]:.0f} % de ciclos que cambian en Baja (la B cambia {cambios.loc['Baja', b]:.0f} %). En Media: {fmt(mejora.loc['Media', x])}.
+3. **La B pura espera menos en la hora pico ({fmt(mejora.loc['Alta', b])})**, pero cambia el verde aunque no haya pico y empeora con tráfico parejo
    ({fmt(mejora.loc['Alta balanceada', b])}). Con la permanencia que pidió SEMEX (B') queda en {fmt(mejora.loc['Alta', bp])} en la hora pico,
-   pero {fmt(mejora.loc['Media', bp])} en Media y {fmt(mejora.loc['Alta balanceada', bp])} con tráfico parejo.
-4. **El Q-Learning** queda en {fmt(mejora.loc['Alta', d])} en la hora pico, {fmt(mejora.loc['Media', d])} en Media y {fmt(mejora.loc['Alta balanceada', d])} con tráfico parejo,
-   y no respeta la permanencia. Siguiente paso: el **híbrido** que sugirió Rodolfo (usar la heurística para entrenar el Q-Learning).
+   pero {fmt(mejora.loc['Media', bp])} en Media.
+4. **C** nunca empeora, pero en la hora pico solo logra {fmt(mejora.loc['Alta', c])}. **El Q-Learning** queda en {fmt(mejora.loc['Alta', d])} en la hora pico
+   y {fmt(mejora.loc['Alta balanceada', d])} con tráfico parejo.
 5. **Todas las políticas recibieron los mismos coches** y en ninguna corrida hubo conflictos ni coches encimados.
 ''')
 """)
@@ -459,15 +461,15 @@ md("""
 Unity → Python:
 
 ```json
-{"paso": 0, "escenario": "alta", "politica": "split", "cuantos": 1}
+{"paso": 0, "escenario": "alta", "politica": "mixta", "cuantos": 1}
 ```
 
 Python → Unity (aquí simulamos 2 minutos y enseñamos el último segundo de la política adaptativa):
 """)
 code("""
-respuesta = paso_de_simulacion({"paso": 0, "escenario": "alta", "politica": "split"})
+respuesta = paso_de_simulacion({"paso": 0, "escenario": "alta", "politica": "mixta"})
 for paso in range(1, 120):
-    respuesta = paso_de_simulacion({"paso": paso, "escenario": "alta", "politica": "split"})
+    respuesta = paso_de_simulacion({"paso": paso, "escenario": "alta", "politica": "mixta"})
 cuadro = respuesta["adaptativa"]["cuadros"][0]
 print("paso:", respuesta["paso"], "  vehículos en el corredor:", len(cuadro["ids"]))
 pd.DataFrame({"id": cuadro["ids"], "intersección": [LETRAS[c] for c in cuadro["cru"]], "acceso": [ACCESOS[a] for a in cuadro["acc"]],

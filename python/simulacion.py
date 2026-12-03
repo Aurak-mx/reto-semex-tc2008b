@@ -3,7 +3,8 @@
 #   A = Int. 02 (García Roel x Junco de la Vega)
 #   B = Int. 03 (García Roel x Ahuehuetes / Los Nogales)
 #   C = Int. 04 (García Roel x Jesús Cantú Leal / Ricardo Covarrubias)
-# con control semafórico de tiempos fijos y tres políticas adaptativas.
+# con control semafórico de tiempos fijos (caso base) y varias políticas adaptativas;
+# la propuesta es la mixta: tiempos fijos, y actuada solo mientras hay pico.
 #
 # Agentes (uno de cada uno por intersección, salvo los vehículos):
 #   Vehiculo     -> reactivo basado en modelos (sigue al de enfrente y respeta el semáforo)
@@ -1059,6 +1060,14 @@ def metricas(m):
         "cambios_modo": float(np.mean([c.cambios_modo for c in m.controladores])),
         "min_pico": float(np.mean([c.t_pico for c in m.controladores])) / 60,
     }
+    # % de ciclos en que el verde de García Roel cambia más de 1 s contra el ciclo anterior
+    # (después del calentamiento, juntando los ciclos de las intersecciones)
+    cambian = ciclos = 0
+    for c in m.controladores:
+        eo = [g for eje, g, t0 in c.verdes_dados if eje == "EO" and t0 >= cal]
+        cambian += sum(abs(a - b) > 1.0 for a, b in zip(eo, eo[1:]))
+        ciclos += max(len(eo) - 1, 1)
+    r["pct_ciclos_cambian"] = 100 * cambian / ciclos
     for c in range(m.n):
         L = LETRAS[c]
         e = [h[4][c] for h in hechos if c in h[4]]
