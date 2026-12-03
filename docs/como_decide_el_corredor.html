@@ -1,0 +1,465 @@
+<title>Cómo decide el corredor García Roel</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una columna de lectura (~880px) con dos laboratorios y gráficas de semáforo; colores de señal = mejora / empeora */
+:root {
+  --bg: #f3f5f7;
+  --panel: #ffffff;
+  --fg: #1b2026;
+  --muted: #5b6672;
+  --line: #d9dee4;
+  --accent: #c77700;        /* ámbar de semáforo: la propuesta C */
+  --accent-soft: #fbecd2;
+  --good: #1f8a4c;
+  --good-soft: #dcf1e4;
+  --bad: #c0392b;
+  --bad-soft: #f7dcd8;
+  --ns: #6f4fa3;
+  --eo: #2a62b8;
+  --gray: #8b949e;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #15181c; --panel: #1d2126; --fg: #e8ebee; --muted: #9aa5b1; --line: #313840;
+  --accent: #f0a53a; --accent-soft: #3a2c16; --good: #4cc27e; --good-soft: #17301f;
+  --bad: #ee6a5c; --bad-soft: #3a1d1a; --ns: #a88bdc; --eo: #6ea2ef; --gray: #6f7882; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #15181c; --panel: #1d2126; --fg: #e8ebee; --muted: #9aa5b1; --line: #313840;
+  --accent: #f0a53a; --accent-soft: #3a2c16; --good: #4cc27e; --good-soft: #17301f;
+  --bad: #ee6a5c; --bad-soft: #3a1d1a; --ns: #a88bdc; --eo: #6ea2ef; --gray: #6f7882; color-scheme: dark }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 17px; line-height: 1.55; }
+.wrap { max-width: 880px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 40px 72px; display: flex; flex-direction: column; gap: 56px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.1; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 700; letter-spacing: -0.01em; }
+h2 { font-size: 2rem; font-weight: 600; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+section { display: flex; flex-direction: column; gap: 18px; }
+.eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lead { font-size: 1.15rem; color: var(--muted); }
+code, .num { font-family: var(--mono); font-size: 0.9em; }
+.num { font-variant-numeric: tabular-nums; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.formula { font-family: var(--mono); font-size: 1rem; background: var(--bg); border-radius: 6px; padding: 12px 14px; overflow-x: auto; white-space: nowrap; }
+ul.clean { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
+
+/* veredicto */
+.verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+.stat b { font-family: var(--display); font-size: 2.3rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 0.95rem; }
+.stat.c b { color: var(--accent); }
+.stat.g b { color: var(--good); }
+
+/* checklist */
+.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
+.check { display: flex; gap: 10px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.dot { flex: none; width: 14px; height: 14px; border-radius: 50%; margin-top: 5px; background: var(--good); }
+.dot.warn { background: var(--accent); }
+.check p { font-size: 0.95rem; }
+
+/* laboratorios */
+.lab { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 20px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px; }
+@media (max-width: 720px) { .lab { grid-template-columns: 1fr; } }
+.sliders { display: flex; flex-direction: column; gap: 14px; }
+.sl label { display: flex; justify-content: space-between; font-size: 0.95rem; gap: 8px; }
+.sl input { width: 100%; accent-color: var(--accent); }
+.sl output { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.out { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.big { font-family: var(--display); font-size: 2.6rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.pill { display: inline-block; font-family: var(--mono); font-size: 0.8rem; font-weight: 600; padding: 3px 10px; border-radius: 99px; letter-spacing: 0.04em; }
+.pill.baja { background: var(--good-soft); color: var(--good); }
+.pill.media { background: var(--accent-soft); color: var(--accent); }
+.pill.alta { background: var(--bad-soft); color: var(--bad); }
+.terms { display: flex; flex-direction: column; gap: 6px; font-size: 0.92rem; }
+.term { display: grid; grid-template-columns: 7.5em 1fr 3.2em; gap: 8px; align-items: center; }
+.term .bar { height: 10px; border-radius: 5px; background: var(--accent); }
+.term .val { font-family: var(--mono); text-align: right; font-variant-numeric: tabular-nums; }
+.decision { font-family: var(--display); font-size: 1.7rem; font-weight: 700; }
+.why { color: var(--muted); font-size: 0.95rem; }
+.ciclo { display: flex; height: 30px; border-radius: 6px; overflow: hidden; font-family: var(--mono); font-size: 0.75rem; }
+.ciclo div { display: flex; align-items: center; justify-content: center; color: #fff; white-space: nowrap; overflow: hidden; transition: flex-basis .3s; }
+.ciclo .gns { background: var(--ns); }
+.ciclo .geo { background: var(--eo); }
+.ciclo .am { background: #d9a400; color: #1b2026; }
+.ciclo .tr { background: #b33a2e; }
+.ciclo-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); font-family: var(--mono); }
+.steps { margin: 0; padding-left: 1.3em; display: flex; flex-direction: column; gap: 8px; }
+.steps li.on { font-weight: 600; }
+.steps li.on::marker { color: var(--accent); }
+
+/* tablas */
+.tbl { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; min-width: 560px; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+th:first-child, td:first-child { text-align: left; }
+th { font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+td.up { color: var(--good); font-weight: 600; }
+td.down { color: var(--bad); font-weight: 600; }
+tr.prop td { background: var(--accent-soft); }
+
+/* gráfica de mejora */
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 14px; }
+@media (max-width: 440px) { .charts { grid-template-columns: 1fr; } }
+.chart { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.chart h3 { font-size: 1.15rem; }
+.chart svg { width: 100%; height: auto; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.9rem; color: var(--muted); }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin-right: 6px; }
+
+/* Q */
+.qgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 620px) { .qgrid { grid-template-columns: 1fr; } }
+.qbox { display: flex; flex-direction: column; gap: 6px; font-size: 0.85rem; }
+.qtab { display: grid; grid-template-columns: 3.2em repeat(4, 1fr); gap: 3px; font-family: var(--mono); font-size: 0.75rem; }
+.qtab div { padding: 5px 0; text-align: center; border-radius: 3px; }
+.qtab .h { color: var(--muted); }
+.qtab .M { background: var(--eo); color: #fff; }
+.qtab .T { background: var(--accent); color: #1b2026; font-weight: 600; }
+.qtab .x { background: var(--bg); color: var(--muted); }
+.tabs { display: flex; gap: 8px; }
+.tabs button { font-family: var(--body); font-size: 0.95rem; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.todo { display: flex; flex-direction: column; gap: 10px; }
+.todo li { display: flex; gap: 12px; align-items: baseline; }
+.todo ol { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.tag { flex: none; font-family: var(--mono); font-size: 0.72rem; padding: 2px 8px; border-radius: 4px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.tag.urg { background: var(--bad-soft); color: var(--bad); border-color: transparent; }
+.fuente { font-size: 0.85rem; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+<header style="display:flex;flex-direction:column;gap:14px">
+  <span class="eyebrow">Reto SEMEX · TC2008B · corredor A → B → C sobre García Roel</span>
+  <h1>Cómo decide el corredor García Roel</h1>
+  <p class="lead">Qué mide cada semáforo, qué regla usa nuestra propuesta (C), qué aprendió el Q-Learning (D) y si de verdad baja la espera. Todos los números salen de 200 corridas: 4 escenarios × 5 políticas × 10 semillas, con las mismas llegadas para todas.</p>
+</header>
+
+<section>
+  <h2>La respuesta corta</h2>
+  <div class="verdict">
+    <div class="stat c"><b>−25 %</b><span>espera en hora pico con C (162 → 121 s). Ganó en las 10 semillas.</span></div>
+    <div class="stat g"><b>0</b><span>cambios de plan con tráfico bajo o balanceado: C se queda igual que la fija, como pidió SEMEX.</span></div>
+    <div class="stat g"><b>0 / 200</b><span>corridas con conflictos o coches encimados. Todos los verdes entre 10 y 60 s.</span></div>
+    <div class="stat"><b>+4.5 %</b><span>coches que salen por hora en el pico con C (2,677 → 2,796).</span></div>
+  </div>
+  <p>C es la única política que <b>nunca empeora</b>. B y D bajan más la espera en el pico, pero empeoran cuando el tráfico está parejo y no respetan el ciclo fijo ni la permanencia que pide SEMEX.</p>
+</section>
+
+<section>
+  <h2>Lo que validé hoy</h2>
+  <div class="checks">
+    <div class="check"><span class="dot"></span><p><b>13 de 13 pruebas pasan</b>: sin conflictos, nunca verde para los dos ejes, g_min ≤ g ≤ g_max, mismas llegadas, el aviso llega al vecino, B' mantiene 2 ciclos.</p></div>
+    <div class="check"><span class="dot"></span><p><b>Se reproduce igual</b>: volví a correr las 200 simulaciones y salieron los mismos números que el 24 de nov, al decimal.</p></div>
+    <div class="check"><span class="dot"></span><p><b>Unity compila sin errores</b> (Unity 6000.6.8f1, modo batch).</p></div>
+    <div class="check"><span class="dot"></span><p><b>agent.py responde</b>: el servidor en el puerto 8585 avanza la simulación y carga la tabla Q.</p></div>
+    <div class="check"><span class="dot warn"></span><p><b>Corregí un error</b>: <code>mejoras.csv</code> dejaba fuera a B'. Ya trae las 4 políticas adaptativas.</p></div>
+    <div class="check"><span class="dot warn"></span><p><b>Falta en Unity</b>: la demo solo deja elegir B, C y D (Q/W/E). B' no tiene tecla.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Paso 1 · los detectores</span>
+  <h2>Qué mide cada semáforo</h2>
+  <p>Cada acceso tiene un detector de lazo a 30 m de la línea de alto. Cada 0.5 s le manda al controlador el volumen V (veh/h, ventana de 60 s), la ocupación O (% del tiempo que estuvo pisado) y la fila Q (coches detenidos). El controlador junta las tres en un solo número, el indicador de demanda D:</p>
+  <div class="formula">D = Q / 10  +  O / 100  +  V / 900</div>
+  <p>Cada término está dividido entre un valor de referencia para que pesen parecido: 10 coches de fila, 100 % de ocupación y 900 veh/h valen 1 cada uno. Con D se clasifica la demanda: <span class="pill baja">BAJA</span> abajo de 1.0, <span class="pill media">MEDIA</span> entre 1.0 y 1.5, <span class="pill alta">ALTA</span> de 1.5 para arriba.</p>
+
+  <div class="lab" aria-label="Laboratorio: calcula D">
+    <div class="sliders">
+      <span class="eyebrow">Laboratorio 1 · mueve el detector</span>
+      <div class="sl"><label for="q">Fila Q <output id="qo">8 veh</output></label><input id="q" type="range" min="0" max="30" value="8"></div>
+      <div class="sl"><label for="o">Ocupación O <output id="oo">35 %</output></label><input id="o" type="range" min="0" max="100" value="35"></div>
+      <div class="sl"><label for="v">Volumen V <output id="vo">700 veh/h</output></label><input id="v" type="range" min="0" max="1500" step="10" value="700"></div>
+      <p class="why">Ejemplo real: García Roel en la hora pico llega a unos 970 veh/h en A.</p>
+    </div>
+    <div class="out">
+      <div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap"><span class="big" id="dout">1.93</span><span class="pill alta" id="dlvl">ALTA</span></div>
+      <div class="terms" id="terms"></div>
+      <p class="why" id="dwhy"></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Paso 2 · la heurística · política C, nuestra propuesta</span>
+  <h2>Split coordinado: mover segundos de una fase a la otra</h2>
+  <p>El ciclo siempre dura 80 s. Las tres intersecciones arrancan su verde de García Roel con 40 s de desfase, para que el grupo de coches que suelta A llegue a B en verde. Lo único que C puede cambiar es <b>cómo se reparten</b> los 68 s de verde entre Norte-Sur y Este-Oeste (los otros 12 s son amarillo y todo rojo, que nunca se tocan).</p>
+  <p>Cada 5 minutos (la permanencia que pidió SEMEX) el controlador saca el promedio de D de cada fase y sigue estas reglas en orden. La primera que se cumple decide:</p>
+  <ol class="steps" id="reglas">
+    <li data-r="1">Si las dos fases están en BAJA (D &lt; 1.0): regresa al plan base de 34 / 34 s.</li>
+    <li data-r="2">Si ya ninguna está en ALTA (D &lt; 1.5) y el plan no es el base: regresa 10 s hacia el base.</li>
+    <li data-r="3">Si ninguna fase rebasa D_split = 2.5: mantiene el plan. Así no reacciona a un pico pequeño.</li>
+    <li data-r="4">Calcula el reparto objetivo, proporcional a la demanda: verde NS = 68 × D_NS / (D_NS + D_EO), entre 10 y 58 s.</li>
+    <li data-r="5">Si el plan actual ya está a menos de 6 s del objetivo: lo mantiene.</li>
+    <li data-r="6">Si no, mueve hasta 10 s hacia el objetivo. El segundo que gana una fase lo pierde la otra, así que el ciclo sigue en 80 s.</li>
+  </ol>
+  <p>En el acceso que viene de otra intersección, D es el mayor entre lo que mide el propio detector y el <b>aviso</b> del vecino: D_aviso = V_sal / 900 + Q / 10, lo que el vecino está soltando hacia él y lo que todavía tiene formado. Así B se prepara antes de que se le forme la fila.</p>
+
+  <div class="lab" aria-label="Laboratorio: decide como el controlador C">
+    <div class="sliders">
+      <span class="eyebrow">Laboratorio 2 · decide como C</span>
+      <div class="sl"><label for="dns">D promedio Norte-Sur <output id="dnso">0.10</output></label><input id="dns" type="range" min="0" max="4" step="0.05" value="0.1"></div>
+      <div class="sl"><label for="deo">D promedio Este-Oeste (García Roel) <output id="deoo">2.75</output></label><input id="deo" type="range" min="0" max="4" step="0.05" value="2.75"></div>
+      <div class="sl"><label for="vns">Verde NS del plan actual <output id="vnso">34 s</output></label><input id="vns" type="range" min="10" max="58" step="1" value="34"></div>
+      <p class="why">Arranca casi igual a lo que midió A en el guion de SEMEX en el minuto 16 (D_NS = 0.08, D_EO = 2.76).</p>
+    </div>
+    <div class="out">
+      <span class="decision" id="dec">ALARGAR EO</span>
+      <p class="why" id="decwhy"></p>
+      <div>
+        <div class="ciclo-label"><span>antes</span><span>80 s</span></div>
+        <div class="ciclo" id="antes"></div>
+      </div>
+      <div>
+        <div class="ciclo-label"><span>después</span><span>80 s</span></div>
+        <div class="ciclo" id="despues"></div>
+      </div>
+      <div class="legend"><span><i style="background:var(--ns)"></i>verde NS</span><span><i style="background:var(--eo)"></i>verde EO</span><span><i style="background:#d9a400"></i>amarillo 3 s</span><span><i style="background:#b33a2e"></i>todo rojo 3 s</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Así se vio en el guion de SEMEX (bitácora real del controlador)</h3>
+    <div class="tbl"><table>
+      <tr><th>minuto</th><th>cruce</th><th>decisión</th><th>D_NS</th><th>D_EO</th><th>plan NS / EO</th></tr>
+      <tr><td>16.0</td><td>A</td><td>ALARGAR EO</td><td>0.08</td><td>2.76</td><td>34/34 → 24/44 s</td></tr>
+      <tr><td>18.7</td><td>A</td><td>ALARGAR EO</td><td>0.28</td><td>2.60</td><td>24/44 → 14/54 s</td></tr>
+      <tr><td>19.3</td><td>B</td><td>ALARGAR EO</td><td>0.19</td><td>2.52</td><td>34/34 → 24/44 s</td></tr>
+      <tr><td>24.0</td><td>C</td><td>ALARGAR EO</td><td>0.93</td><td>2.88</td><td>34/34 → 24/44 s</td></tr>
+      <tr><td>26.7</td><td>A</td><td>REGRESAR</td><td>0.20</td><td>0.92</td><td>→ 34/34 s</td></tr>
+      <tr><td>27.3</td><td>B</td><td>REGRESAR</td><td>0.10</td><td>0.93</td><td>→ 34/34 s</td></tr>
+    </table></div>
+    <p class="fuente">La decisión avanza por el corredor junto con los coches: A en el minuto 16, B en el 19 y C en el 24. Fuente: resultados/eventos_guion_split.csv.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Las otras dos reglas, para comparar</h3>
+    <ul class="clean">
+      <li><b>B. Actuada:</b> revisa cada 0.5 s durante el verde. Mantiene hasta g_min = 10 s; corta en g_max = 60 s; corta antes si su fila ya pasó (3 s sin coches en el detector) y la otra fase espera; alarga si su D es ALTA. No tiene ciclo fijo, así que pierde el desfase entre intersecciones.</li>
+      <li><b>B'. Actuada con permanencia:</b> la misma regla, pero ya que decide un reparto lo repite 2 ciclos completos antes de volver a evaluar. Es lo que pidió Rodolfo en la revisión del avance.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Paso 3 · el aprendizaje · política D</span>
+  <h2>Q-Learning: qué aprendió la tabla</h2>
+  <p>Cada 2 s de verde, el controlador mira su estado y elige entre dos acciones: <b>MANTENER</b> el verde o <b>TERMINARLO</b>. Los 3 controladores comparten la misma tabla y la actualizan con su propia experiencia.</p>
+  <div class="panel">
+    <ul class="clean">
+      <li><b>Estado</b> (96 combinaciones): qué eje tiene verde × fila de ese eje (0–2, 3–6, 7–12, 13+) × fila del otro eje (mismos 4 niveles) × cuánto verde lleva (&lt;20, 20–40, 40+ s).</li>
+      <li><b>Recompensa</b>: −0.02 por cada segundo que espera cada coche en su intersección, y −0.2 cada vez que termina un verde (cada cambio cuesta 9 s de intermitente, amarillo y todo rojo).</li>
+      <li><b>Actualización</b> (semi-MDP, porque entre decisiones no siempre pasan 2 s):</li>
+    </ul>
+    <div class="formula">Q(s,a) ← Q(s,a) + 0.1 · [ r + 0.9^τ · max Q(s′,·) − Q(s,a) ]</div>
+    <ul class="clean">
+      <li><b>Entrenamiento</b>: 150 episodios de 30 min con demanda al azar (30 % a 115 % del pico, a veces con NS más cargado). La exploración ε baja de 0.3 a 0.02. Usa semillas distintas a las de la evaluación.</li>
+      <li><b>Escudo de seguridad</b>: el agente no puede cortar antes de 10 s ni pasar de 60 s; eso lo fuerza el código, no la tabla.</li>
+    </ul>
+  </div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+      <h3>La política aprendida: qué hace en cada estado</h3>
+      <div class="tabs" role="group" aria-label="Eje en verde"><button id="tEO" aria-pressed="true">García Roel (EO) en verde</button><button id="tNS" aria-pressed="false">Norte-Sur en verde</button></div>
+    </div>
+    <div class="qgrid" id="qgrid"></div>
+    <div class="legend"><span><i style="background:var(--eo)"></i>M · mantener</span><span><i style="background:var(--accent)"></i>T · terminar</span><span><i style="background:var(--bg);border:1px solid var(--line)"></i>– · estado que nunca vio</span></div>
+    <p><b>Cómo se lee:</b> casi todo es M. El agente aprendió a <b>dejar el verde hasta el máximo de 60 s</b>, y solo corta pronto el verde de Norte-Sur cuando esa calle tiene 0 a 2 coches. En la práctica le da a García Roel verdes largos. Por eso gana en el pico (García Roel es la que trae la fila) y pierde cuando el tráfico está parejo: ahí las calles laterales esperan hasta 60 s.</p>
+    <p class="fuente">Fuente: resultados/q_tabla.json. 83 de los 96 estados se visitaron al entrenar.</p>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">Paso 4 · los números</span>
+  <h2>¿De verdad mejora el flujo?</h2>
+  <p>Cambio en la espera promedio por coche contra los tiempos fijos (A): −25 % quiere decir que se espera 25 % menos. Verde = espera menos, rojo = espera más. Cada barra es el promedio de 10 semillas con las mismas llegadas.</p>
+  <div class="legend"><span><i style="background:var(--good)"></i>mejora</span><span><i style="background:var(--bad)"></i>empeora</span><span><i style="background:var(--accent)"></i>C, nuestra propuesta (borde)</span></div>
+  <div class="charts" id="charts"></div>
+
+  <div class="panel">
+    <h3>Espera promedio por coche en todo el corredor (s)</h3>
+    <div class="tbl"><table id="tw"></table></div>
+    <p class="fuente">Cuenta solo los coches que terminaron su recorrido en la hora medida (después de 5 min de calentamiento). Si se cuentan también los que se quedaron dentro al final, la fija en el pico sube a 207 s y C a 132 s (−36 %), así que la conclusión no cambia.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Ojo: en el pico C reparte la espera entre las tres intersecciones</h3>
+    <div class="tbl"><table>
+      <tr><th>Escenario Alta</th><th>A · Junco</th><th>B · Ahuehuetes</th><th>C · Cantú Leal</th><th>Corredor</th></tr>
+      <tr><td>A. Fija</td><td>233.1 s</td><td>8.5 s</td><td>12.4 s</td><td>161.9 s</td></tr>
+      <tr class="prop"><td>C. Split</td><td class="up">136.7 s</td><td class="down">22.0 s</td><td class="down">28.6 s</td><td class="up">121.3 s</td></tr>
+    </table></div>
+    <p>A es el cuello de botella: García Roel llega con casi 970 veh/h. Al darle más verde, A suelta más coches y B y C tienen que atenderlos, así que su espera sube unos 15 s. El corredor completo gana porque A baja casi 100 s. Esto conviene decirlo en la presentación antes de que lo pregunten.</p>
+  </div>
+</section>
+
+<section>
+  <h2>Cómo verlo en Unity</h2>
+  <ul class="clean">
+    <li>Abre <code>Assets/Scenes/Interseccion.unity</code> y dale Play. Arriba corre la fija y abajo la adaptativa, con los mismos coches.</li>
+    <li>Tecla <b>3</b> (Alta) y <b>W</b> (C. Split). El letrero de arriba compara la espera de las dos en vivo, y la tabla de cada banda muestra la decisión de cada controlador con su motivo.</li>
+    <li>Tecla <b>5</b> (Guion SEMEX): se ve cómo A, B y C alargan García Roel uno tras otro y luego regresan.</li>
+    <li>Con <code>python agent.py</code> prendido, Unity pide cada paso al servidor; sin él, usa los replays guardados.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Lo que falta para la entrega final</h2>
+  <div class="todo"><ol>
+    <li><span class="tag urg">subir</span><span>Hacer commit y push de lo de hoy: <code>mejoras.csv</code> con B', las gráficas regeneradas y los 5 replays de B' para Unity.</span></li>
+    <li><span class="tag urg">reporte</span><span>El reporte técnico todavía trae 4 políticas. Falta agregar B' y las conclusiones con % y varios escenarios (lo que pidió Rodolfo), sacar el PDF y revisar que quepa en 12 páginas.</span></li>
+    <li><span class="tag">unity</span><span>Agregar B' a la demo (una tecla más) y volver a exportar el <code>.unitypackage</code>.</span></li>
+    <li><span class="tag">unity</span><span>Probar Unity sin <code>agent.py</code> prendido, para confirmar que usa los replays guardados. Nunca se ha probado.</span></li>
+    <li><span class="tag">presentación</span><span>Actualizar las diapositivas con B', poner los nombres del equipo y ensayar los 2 minutos de la heurística y sus umbrales.</span></li>
+    <li><span class="tag">video</span><span>Grabar la demo final con la escena del Tec.</span></li>
+  </ol></div>
+</section>
+
+</div>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const css = (v) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+
+  // ---------- Laboratorio 1: D ----------
+  function nivel(D) { return D < 1 ? "baja" : D < 1.5 ? "media" : "alta"; }
+  function lab1() {
+    const q = +$("q").value, o = +$("o").value, v = +$("v").value;
+    $("qo").textContent = q + " veh"; $("oo").textContent = o + " %"; $("vo").textContent = v + " veh/h";
+    const t = [["Fila Q / 10", q / 10], ["Ocupación O / 100", o / 100], ["Volumen V / 900", v / 900]];
+    const D = t.reduce((s, x) => s + x[1], 0);
+    $("dout").textContent = D.toFixed(2);
+    const n = nivel(D);
+    $("dlvl").textContent = n.toUpperCase(); $("dlvl").className = "pill " + n;
+    $("terms").innerHTML = t.map(([k, x]) =>
+      `<div class="term"><span>${k}</span><div style="background:var(--bg);border-radius:5px"><div class="bar" style="width:${Math.min(100, x / 3 * 100)}%"></div></div><span class="val">${x.toFixed(2)}</span></div>`).join("");
+    const mayor = t.slice().sort((a, b) => b[1] - a[1])[0][0].split(" ")[0].toLowerCase();
+    $("dwhy").textContent = n === "baja" ? "Demanda baja: con esto, C no toca el plan." :
+      `Lo que más pesa ahora es la ${mayor}. ` + (D >= 2.5 ? "Rebasa D_split = 2.5: si se sostiene 5 min, C le da más verde a esta fase." : "Todavía no rebasa D_split = 2.5, así que C no cambia el plan.");
+  }
+  ["q", "o", "v"].forEach((id) => $(id).addEventListener("input", lab1));
+  lab1();
+
+  // ---------- Laboratorio 2: decidir_split (misma lógica que simulacion.py) ----------
+  const DISP = 68, BASE = 34, GMIN = 10, GMAX = 60, PASO = 10, TOL = 6, DBAJO = 1.0, DALTO = 1.5, DSPLIT = 2.5;
+  const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+  function decidir(ns, dns, deo) {
+    const mx = Math.max(dns, deo);
+    if (dns < DBAJO && deo < DBAJO)
+      return ns === BASE ? { r: 1, ns, a: "MANTENER", m: "Demanda baja en las dos fases: se queda el plan base." }
+                         : { r: 1, ns: BASE, a: "REGRESAR", m: "Demanda baja en las dos fases: regresa al plan base de 34 / 34 s." };
+    if (mx < DALTO && ns !== BASE) {
+      const n = Math.round(ns + clamp(BASE - ns, -PASO, PASO));
+      return { r: 2, ns: n, a: "REGRESAR", m: `Ya no hay demanda alta: le regresa tiempo a la otra fase, NS ${ns} → ${n} s.` };
+    }
+    if (mx < DSPLIT) return { r: 3, ns, a: "MANTENER", m: `Ninguna fase rebasa D_split = 2.5 (la mayor es ${mx.toFixed(2)}).` };
+    let obj = DISP * dns / (dns + deo);
+    obj = clamp(obj, GMIN, Math.min(GMAX, DISP - GMIN));
+    if (Math.abs(obj - ns) < TOL) return { r: 5, ns, a: "MANTENER", m: `El objetivo es NS ${obj.toFixed(1)} s y el plan ya está a menos de 6 s.` };
+    const n = Math.round(ns + clamp(obj - ns, -PASO, PASO));
+    return { r: 6, ns: n, a: n > ns ? "ALARGAR NS" : "ALARGAR EO", m: `Objetivo NS ${obj.toFixed(1)} s. Se mueve como mucho 10 s por decisión: NS ${ns} → ${n} s, EO ${DISP - ns} → ${DISP - n} s.` };
+  }
+  function ciclo(el, ns) {
+    const eo = DISP - ns;
+    const seg = [["gns", ns, `NS ${ns}`], ["am", 3, ""], ["tr", 3, ""], ["geo", eo, `EO ${eo}`], ["am", 3, ""], ["tr", 3, ""]];
+    el.innerHTML = seg.map(([c, s, t]) => `<div class="${c}" style="flex:0 0 ${s / 80 * 100}%">${t}</div>`).join("");
+  }
+  function lab2() {
+    const dns = +$("dns").value, deo = +$("deo").value, ns = +$("vns").value;
+    $("dnso").textContent = dns.toFixed(2); $("deoo").textContent = deo.toFixed(2); $("vnso").textContent = ns + " s";
+    const d = decidir(ns, dns, deo);
+    $("dec").textContent = d.a;
+    $("dec").style.color = d.a === "MANTENER" ? css("--muted") : d.a === "REGRESAR" ? css("--good") : css("--accent");
+    $("decwhy").textContent = d.m;
+    ciclo($("antes"), ns); ciclo($("despues"), d.ns);
+    document.querySelectorAll("#reglas li").forEach((li) => {
+      const r = +li.dataset.r;
+      li.classList.toggle("on", r === d.r || (d.r === 6 && r === 4) || (d.r === 5 && r === 4));
+    });
+  }
+  ["dns", "deo", "vns"].forEach((id) => $(id).addEventListener("input", lab2));
+  lab2();
+
+  // ---------- Tabla Q aprendida ----------
+  const Q = {
+    NS: [["TTTT", "MMMM", "MMMM", "MMMM"], ["MMMM", "MMMM", "MMMM", "-M-T"], ["MMMM", "---M", "---M", "----"]],
+    EO: [["MTMM", "MMMM", "MMMM", "MMMM"], ["MMMM", "MMMM", "MMMM", "MMMM"], ["MTMM", "MMMM", "MMMM", "M-MM"]],
+  };
+  const NIV = ["0–2", "3–6", "7–12", "13+"], VERDE = ["verde < 20 s", "verde 20–40 s", "verde 40+ s"];
+  function qgrid(eje) {
+    $("tEO").setAttribute("aria-pressed", eje === "EO"); $("tNS").setAttribute("aria-pressed", eje === "NS");
+    $("qgrid").innerHTML = Q[eje].map((filas, g) => {
+      let h = `<div class="qtab"><div class="h"></div>${NIV.map((n) => `<div class="h">${n}</div>`).join("")}`;
+      filas.forEach((f, i) => {
+        h += `<div class="h">${NIV[i]}</div>` + [...f].map((c) => `<div class="${c === "-" ? "x" : c}">${c}</div>`).join("");
+      });
+      return `<div class="qbox"><b>${VERDE[g]}</b><span class="why">renglón: fila del eje en verde · columna: fila del otro eje</span>${h}</div></div>`;
+    }).join("");
+  }
+  $("tEO").addEventListener("click", () => qgrid("EO"));
+  $("tNS").addEventListener("click", () => qgrid("NS"));
+  qgrid("EO");
+
+  // ---------- Resultados (resultados/corridas.csv, 10 semillas) ----------
+  const ESC = ["Baja", "Media", "Alta", "Alta balanceada"];
+  const POL = [["fija", "A. Fija"], ["actuada", "B. Actuada"], ["actuada_perm", "B'. Actuada + perm."], ["split", "C. Split coord."], ["qlearning", "D. Q-Learning"]];
+  const W = {
+    "Baja": [19.8, 19.4, 21.7, 19.8, 18.0],
+    "Media": [27.8, 24.6, 44.0, 26.8, 31.9],
+    "Alta": [161.9, 60.0, 93.2, 121.3, 78.2],
+    "Alta balanceada": [21.5, 26.7, 42.6, 21.5, 40.9],
+  };
+  const GANA = { "Baja": [8, 1, 0, 9], "Media": [10, 0, 3, 1], "Alta": [10, 10, 10, 10], "Alta balanceada": [0, 0, 0, 0] };
+  const MEJ = { // mejora_W_% de resultados/mejoras.csv
+    "Baja": [1.8, -9.6, 0.0, 8.8], "Media": [11.4, -58.5, 3.4, -14.9],
+    "Alta": [62.9, 42.4, 25.1, 51.7], "Alta balanceada": [-24.2, -98.5, 0.0, -90.5],
+  };
+  function charts() {
+    const good = css("--good"), bad = css("--bad"), fg = css("--fg"), muted = css("--muted"), line = css("--line"), acc = css("--accent");
+    const Wd = 400, rowH = 30, top = 22, left = 128, right = 66, H = top + rowH * 4 + 18;
+    const x = (p) => left + (p + 100) / 200 * (Wd - left - right);
+    $("charts").innerHTML = ESC.map((e) => {
+      let s = `<svg viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Mejora en espera, escenario ${e}">`;
+      [-100, -50, 0, 50, 100].forEach((t) => {
+        s += `<line x1="${x(t)}" x2="${x(t)}" y1="${top - 6}" y2="${H - 16}" stroke="${t === 0 ? muted : line}" stroke-width="${t === 0 ? 1.2 : 1}"/>`;
+        s += `<text x="${x(t)}" y="${H - 3}" fill="${muted}" font-size="10" text-anchor="middle" font-family="JetBrains Mono, monospace">${t > 0 ? "+" : ""}${t}%</text>`;
+      });
+      MEJ[e].forEach((m, i) => {
+        const y = top + i * rowH, nombre = POL[i + 1][1], esC = i === 2;
+        const x0 = x(0), x1 = x(clamp(m, -100, 100));
+        const col = m > 0.05 ? good : m < -0.05 ? bad : muted;
+        s += `<text x="${left - 8}" y="${y + 15}" fill="${esC ? acc : fg}" font-size="12" font-weight="${esC ? 700 : 500}" text-anchor="end" font-family="Barlow, sans-serif">${nombre}</text>`;
+        s += `<rect x="${Math.min(x0, x1)}" y="${y + 4}" width="${Math.max(2, Math.abs(x1 - x0))}" height="16" rx="3" fill="${col}" ${esC ? `stroke="${acc}" stroke-width="2"` : ""}/>`;
+        const lbl = (m > 0 ? "−" : m < 0 ? "+" : "") + Math.abs(m).toFixed(1) + "%";
+        s += `<text x="${Wd - 2}" y="${y + 16}" fill="${col}" font-size="12" font-weight="600" text-anchor="end" font-family="JetBrains Mono, monospace">${lbl}</text>`;
+      });
+      s += `</svg>`;
+      return `<div class="chart"><h3>${e}</h3>${s}</div>`;
+    }).join("");
+    // tabla
+    let t = `<tr><th>Escenario</th>${POL.map((p) => `<th>${p[1]}</th>`).join("")}</tr>`;
+    ESC.forEach((e) => {
+      t += `<tr><td>${e}</td>` + W[e].map((w, i) => {
+        if (i === 0) return `<td>${w.toFixed(1)}</td>`;
+        const m = MEJ[e][i - 1], cls = m > 0.05 ? "up" : m < -0.05 ? "down" : "";
+        return `<td class="${cls}">${w.toFixed(1)}<br><span class="fuente">${GANA[e][i - 1]}/10 semillas</span></td>`;
+      }).join("") + `</tr>`;
+    });
+    $("tw").innerHTML = t;
+  }
+  charts();
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { charts(); lab2(); });
+  new MutationObserver(() => { charts(); lab2(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+})();
+</script>

@@ -41,15 +41,18 @@ classDiagram
     class Controlador {
         <<ap.Agent · deliberativo / aprende>>
         +cruce, letra
-        +politica: fija|actuada|split|qlearning
+        +politica: fija|actuada|actuada_perm|split|qlearning|mixta
+        +mixta: bool (fija + actuada en el pico)
         +fase, t_fase
         +buzon: mensajes de sus detectores
         +avisos: mensajes de los vecinos
         +verdes, ultimo_plan, q (tabla Q compartida)
+        +modo_desde, cambios_modo, t_pico
         +recibir(mensaje)
         +recibir_aviso(acceso, aviso)
         +aviso_para(acceso) mensaje(V_sal, Q, D)
         +demanda(eje) D
+        +revisar_pico()
         +step()
         +paso_rl(eje)
         +plan_split()
@@ -57,7 +60,7 @@ classDiagram
     }
     class DemoSEMEX {
         <<Unity MonoBehaviour>>
-        +escenario, politica, foco, vista, t
+        +escenario, politica (actuada|split|mixta), foco, vista, t
         +Cargar()
         +OnGUI()
     }
@@ -81,7 +84,7 @@ classDiagram
     class EstadoCruce {
         <<JSON>>
         +luz, det, V, O, Q, D
-        +fase, intervalo, dec, motivo
+        +fase, intervalo, dec, motivo, modo
         +verdes, aviso, perm
     }
     Corredor "1" *-- "0..*" Vehiculo

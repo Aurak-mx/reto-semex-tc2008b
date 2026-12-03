@@ -3,7 +3,8 @@
 #   A = Int. 02 (García Roel x Junco de la Vega)
 #   B = Int. 03 (García Roel x Ahuehuetes / Los Nogales)
 #   C = Int. 04 (García Roel x Jesús Cantú Leal / Ricardo Covarrubias)
-# con control semafórico de tiempos fijos y tres políticas adaptativas.
+# con control semafórico de tiempos fijos (caso base) y varias políticas adaptativas;
+# la propuesta es la mixta: tiempos fijos, y actuada solo mientras hay pico.
 #
 # Agentes (uno de cada uno por intersección, salvo los vehículos):
 #   Vehiculo     -> reactivo basado en modelos (sigue al de enfrente y respeta el semáforo)
@@ -102,7 +103,7 @@ PARAMETROS = {
     "duracion": 3600,        # s que se miden
     "calentamiento": 300,    # s antes de medir (para que se formen filas)
     "seed": 0,
-    "politica": "fija",      # fija | actuada | actuada_perm | split | qlearning
+    "politica": "fija",      # fija | actuada | actuada_perm | split | qlearning | mixta
     "n_cruces": 3,           # intersecciones en línea sobre García Roel
     "demanda": None,         # lista con un dict de veh/h por intersección (ver ESCENARIOS)
 
@@ -164,6 +165,15 @@ PARAMETROS = {
 
     # política B' (actuada con permanencia)
     "ciclos_perm": 2,        # ciclos completos que se mantiene una decisión antes de volver a evaluar
+
+    # política mixta (la propuesta): tiempos fijos, y actuada (B) solo mientras hay pico
+    # (D por carril: con 4 fases y carriles reales los valores del pico son ~2-2.5;
+    #  con el modelo de 2 fases y un carril se usaba D_pico 3.0 y D_fin_pico 1.0)
+    "D_pico": 2.0,           # una calle llega a esta D (promedio del último minuto): hay pico
+    "ratio_pico": 0.5,       # ...y la otra calle tiene a lo más esta fracción de esa D
+    "D_fin_pico": 0.7,       # todas las calles abajo de esto: se acabó el pico
+    "min_pico": 120,         # s mínimos en modo pico antes de regresar a la fija
+    "ventana_pico": 60,      # s del promedio de D que se usa para decidir
 
     # política D (Q-Learning)
     "periodo_rl": 2,         # s entre decisiones del agente
@@ -760,6 +770,41 @@ class Controlador(ap.Agent):
         self.recompensa = 0.0
         self.recompensa_total = 0.0
         self.t_decision = -1e9
+        # Mixta: arranca como la fija y solo usa la actuada mientras hay pico.
+        # self.politica es la que manda en cada momento ("fija" o "actuada").
+        self.mixta = politica == "mixta"
+        if self.mixta:
+            self.politica = "fija"
+        self.modo_desde = 0.0
+        self.cambios_modo = 0
+        self.t_pico = 0.0
+
+    def revisar_pico(self):
+        # Política mixta. Con la D promedio del último minuto de cada eje:
+        #   fija -> actuada  si un eje llega a D_pico y el otro tiene a lo más ratio_pico de esa D
+        #   actuada -> fija  si los dos bajan de D_fin_pico y ya pasaron min_pico s en modo pico
+        # Si los dos ejes están llenos (tráfico parejo) no entra: la fija ya reparte parejo.
+        # Con fases por acceso, la D de cada eje es la de su fase más cargada
+        # (EO = García Roel: Oeste y Este; NS = las calles transversales: Norte y Sur).
+        p = self.p
+        n = int(p.ventana_pico / p.dt)
+        D_fase = {f: float(np.mean(self.D_acum[f][-n:])) if self.D_acum[f] else 0.0 for f in self.nombres}
+        D = {"NS": max([d for f, d in D_fase.items() if not es_garcia_roel(f)], default=0.0),
+             "EO": max([d for f, d in D_fase.items() if es_garcia_roel(f)], default=0.0)}
+        alta, baja = max(D.values()), min(D.values())
+        t = self.model.tiempo
+        if self.politica == "fija" and alta >= p.D_pico and baja <= p.ratio_pico * alta:
+            self.politica, self.modo_desde = "actuada", t
+            self.cambios_modo += 1
+            self.retener, self.verdes_ciclo = 0, {}
+            self.registrar("MODO PICO", f"D_NS={D['NS']:.2f} D_EO={D['EO']:.2f}: pasa a actuada")
+        elif self.politica == "actuada" and alta < p.D_fin_pico and t - self.modo_desde >= p.min_pico:
+            self.politica, self.modo_desde = "fija", t
+            self.cambios_modo += 1
+            self.retener, self.verdes_ciclo = 0, {}
+            self.registrar("MODO FIJA", f"D_NS={D['NS']:.2f} D_EO={D['EO']:.2f}: regresa a tiempos fijos")
+        if self.politica == "actuada":
+            self.t_pico += p.dt
 
     def recibir(self, mensaje):
         self.buzon[mensaje["acceso"]] = mensaje
@@ -837,6 +882,8 @@ class Controlador(ap.Agent):
 
     def step(self):
         p = self.p
+        if self.mixta:
+            self.revisar_pico()
         self.t_fase += p.dt
         fase, intervalo = self.fases[self.fase]
         for f in self.nombres:
@@ -1299,6 +1346,7 @@ class Corredor(ap.Model):
                 "luz": [COLORES.index(self.semaforos[(c, a)].color) for a in ACCESOS],
                 "fase": fase, "intervalo": intervalo, "tf": round(ctrl.t_fase, 1),
                 "dec": ctrl.decision, "motivo": ctrl.motivo,
+                "modo": ("pico" if ctrl.politica == "actuada" else "fija") if ctrl.mixta else ctrl.politica,
                 "V": [round(m["V"]) for m in msgs],
                 "O": [round(m["O"], 1) for m in msgs],
                 "Q": [m["Q"] + len(self.pendientes[(c, a)]) for m, a in zip(msgs, ACCESOS)],
@@ -1375,7 +1423,18 @@ def metricas(m):
         "recompensa": float(sum(c.recompensa_total for c in m.controladores)),
         "cambios_plan": sum(1 for e in eventos if e[2].startswith("ALARGAR") or e[2] == "REGRESAR"),
         "transferidos": m.transferidos,
+        "cambios_modo": float(np.mean([c.cambios_modo for c in m.controladores])),
+        "min_pico": float(np.mean([c.t_pico for c in m.controladores])) / 60,
     }
+    # % de ciclos en que el verde de García Roel cambia más de 1 s contra el ciclo anterior
+    # (después del calentamiento, juntando los ciclos de las intersecciones)
+    cambian = ciclos = 0
+    for c in m.controladores:
+        primera = c.fases[c.inicio][0]     # primer verde de García Roel ("EO" con fases por eje, "Oeste" por acceso)
+        eo = [g for fase, g, t0 in c.verdes_dados if fase == primera and t0 >= cal]
+        cambian += sum(abs(a - b) > 1.0 for a, b in zip(eo, eo[1:]))
+        ciclos += max(len(eo) - 1, 1)
+    r["pct_ciclos_cambian"] = 100 * cambian / ciclos
     for c in range(m.n):
         L = LETRAS[c]
         e = [h[4][c] for h in hechos if c in h[4]]
@@ -1459,4 +1518,5 @@ PARAMETROS_GUION = {"calentamiento": 0, "duracion": 1800, "permanencia": 160}
 
 POLITICAS = {"fija": "A. Tiempos fijos", "actuada": "B. Adaptativa actuada",
              "actuada_perm": "B'. Actuada con permanencia",
-             "split": "C. Split coordinado", "qlearning": "D. Q-Learning"}
+             "split": "C. Split coordinado", "qlearning": "D. Q-Learning",
+             "mixta": "Mixta. Fija + actuada en el pico (propuesta)"}

@@ -196,3 +196,22 @@ def test_plan_de_webster():
         assert all(p["g_min"] <= g <= p["g_max"] for g in plan.values())
         # García Roel hacia el este (el acceso más cargado) recibe el verde más largo
         assert plan["Oeste"] == max(plan.values())
+
+
+def test_mixta_es_la_fija_sin_pico_y_actuada_en_el_pico():
+    # el cruce que no entra a modo pico da exactamente los mismos verdes que la fija
+    # (con 4 fases y el plan de Webster de la hora pico, en Baja algún cruce puede
+    # cargarse de un lado y entrar a modo pico; los demás siguen con la fija)
+    fija = correr("fija", "Baja")
+    mixta = correr("mixta", "Baja")
+    sin_pico = 0
+    for a, b in zip(fija.controladores, mixta.controladores):
+        if b.cambios_modo == 0:
+            sin_pico += 1
+            assert [round(g, 1) for _, g, _ in a.verdes_dados] == [round(g, 1) for _, g, _ in b.verdes_dados]
+    assert sin_pico >= 1
+    # en el guion A entra a modo pico durante el pico y regresa a la fija al acabar
+    m = sim.correr(dict(sim.PARAMETROS, **sim.PARAMETROS_GUION, demanda=sim.GUION, politica="mixta", seed=0))
+    modos = [(t, tipo) for t, _, tipo, _ in m.controladores[0].eventos if tipo.startswith("MODO")]
+    assert [tipo for _, tipo in modos] == ["MODO PICO", "MODO FIJA"]
+    assert 600 <= modos[0][0] <= 1200 and modos[1][0] >= 1200

@@ -13,14 +13,18 @@ Simulamos **tres intersecciones en línea sobre Av. García Roel** (Monterrey) c
 
 Lo que una intersección desfoga por García Roel le llega a la siguiente, como pidió Rodolfo Betanzos (SEMEX) en la sesión del 10 de noviembre: *"desfogo la A, y cómo trato ahora la intersección B con lo que me está llegando de A"*.
 
-La simulación compara una política de **tiempos fijos** contra **tres políticas adaptativas**:
+**Caso base:** tiempos fijos con 4 fases por cruce, una por acceso (Oeste → Este → Norte → Sur), como funcionan los semáforos del corredor. Como no tenemos los tiempos reales, el plan se calcula con el método de Webster con los aforos de la hora pico: ciclo de 150 s en los 3 cruces (para conservar la onda verde) y cada cruce reparte su verde según su demanda; García Roel hacia el este recibe el verde más largo.
 
-- **B. Actuada:** usa reglas con el indicador de demanda; decide en cada paso.
-- **C. Split coordinado (nuestra propuesta, heurística):** ciclo fijo de 80 s con desfase de 40 s entre intersecciones, permanencia mínima de 5 min, cambia el reparto solo si una fase rebasa el umbral, y cada controlador usa el **aviso** del vecino (lo que le va a mandar).
+**Nuestra propuesta: política mixta.** Cada cruce trabaja con los tiempos fijos mientras no hay pico. Cuando una calle llega a una demanda D ≥ 2.0 por carril (promedio del último minuto) y la otra calle tiene menos de la mitad, ese cruce pasa a la actuada (B) y ajusta cada verde con los sensores. Regresa a los tiempos fijos cuando las dos calles bajan de D = 0.7, y como mínimo se queda 2 min en modo pico.
+
+Contra ella comparamos también estas políticas:
+
+- **B. Actuada:** usa reglas con el indicador de demanda y decide en cada paso, haya pico o no.
+- **B'. Actuada con permanencia:** la misma regla de B, pero sostiene su decisión 2 ciclos completos (lo que pidió SEMEX en la revisión del avance).
+- **C. Split coordinado (heurística):** ciclo fijo de 80 s con desfase de 40 s. Cada 5 min reparte el verde según la demanda y usa el **aviso** del vecino.
 - **D. Q-Learning (aprendizaje):** aprende con recompensas y castigos; los 3 controladores comparten la tabla Q.
-- **B'. Actuada con permanencia:** la misma regla de B, pero ya que decide mantiene esos verdes 2 ciclos completos antes de volver a evaluar (lo que pidió SEMEX en la revisión del avance).
 
-La lógica de los agentes corre en Python (AgentPy) y Unity los dibuja en 3D: arriba la política fija y abajo la adaptativa, con las mismas llegadas.
+La lógica de los agentes corre en Python (AgentPy) y Unity los dibuja en 3D: arriba la política fija y abajo la adaptativa (por defecto la mixta), con las mismas llegadas.
 
 **Conexión Python ↔ Unity (como en clase, pull en red):** `python/agent.py` crea los agentes y prende un servidor en `localhost:8585` (basado en `tc2008B_server.py`). En Unity, `AgentController.cs` le pide un paso con un `POST`, Python avanza el modelo un segundo y responde en JSON, y Unity crea, mueve o quita los coches (prefab `Assets/Prefabs/Coche.prefab`) y cambia los semáforos (prefab `Semaforo.prefab`). Si `agent.py` no está corriendo, Unity usa los replays guardados en `StreamingAssets`.
 
@@ -91,7 +95,7 @@ pip install -r python/requirements.txt
 
 ```bash
 cd python
-python -m pytest test_simulacion.py -q   # 12 pruebas de seguridad, coordinación y políticas
+python -m pytest test_simulacion.py -q   # 14 pruebas de seguridad, coordinación y políticas
 python aprendizaje.py                    # entrena Q-Learning en el corredor (~4 min), deja resultados/q_tabla.json
 python experimentos.py                   # todo el análisis (~15 min con 8 núcleos)
 python experimentos.py --rapido          # versión con 3 semillas
@@ -144,7 +148,7 @@ Controles en la simulación:
 | Tecla | Acción |
 |---|---|
 | 1 · 2 · 3 · 4 · 5 | escenario baja · media · alta (pico real) · alta balanceada · guion SEMEX |
-| Q · W · E | política de abajo: B actuada · C split coordinado · D Q-Learning |
+| Q · W · E | política de abajo: B actuada · C split coordinado · Mixta (propuesta, la que abre por defecto) |
 | Tab | intersección en foco (A, B, C): su tabla de detectores y las vistas cercanas |
 | Espacio | pausa |
 | + / − | velocidad ×1, ×2, ×5, ×10, ×20 |
@@ -159,7 +163,7 @@ En la pantalla se ve lo siguiente:
 - **Semáforos:** tienen verde, verde intermitente, amarillo y rojo.
 - **Detectores:** el rectángulo se ilumina cuando está ocupado.
 - **Cada banda (fija arriba, adaptativa abajo):**
-  - una fila por intersección: fase, plan NS/EO, fila, aviso del vecino, decisión con su motivo y los segundos que faltan para cumplir la permanencia;
+  - una fila por intersección: fase, plan de verdes, fila, aviso del vecino, decisión con su motivo y los segundos que faltan para cumplir la permanencia;
   - detectores de la intersección en foco: volumen, ocupación, fila e indicador D;
   - espera promedio, vehículos que salieron y fila total;
   - gráfica de la fila de los últimos 5 min, apilada por intersección;
@@ -185,7 +189,7 @@ Los diagramas están en `docs/diagramas/` (en formato `.mmd` y `.png`).
 
 ### Políticas
 
-- **A. Tiempos fijos:** ciclo de 80 s = 34 verde (incluye 3 de intermitente) + 3 amarillo + 3 todo rojo, por cada fase. El verde de García Roel de cada intersección empieza 40 s después que el de la anterior (desfase elegido con un barrido de 0 a 70 s).
+- **A. Tiempos fijos:** 4 fases por cruce, una por acceso (Oeste → Este → Norte → Sur); cada fase = verde (incluye 3 s de intermitente) + 3 amarillo + 3 todo rojo. Los verdes salen del método de Webster con los aforos de la hora pico (ciclo común de 150 s). El primer verde de García Roel de cada intersección empieza `desfase` s después que el de la anterior. Con `fases = "por_eje"` y `plan_fijo = "igual"` se recupera el modelo anterior (2 fases de 34 s, ciclo de 80 s).
 - **B. Actuada:** usa el indicador de demanda `D_i = w_q·Q/Q_ref + w_o·O/100 + w_v·V/V_ref` del acceso más cargado de cada fase. Se revisa cada 0.5 s con estas reglas, en orden:
   1. Si `g < g_min`, mantener.
   2. Si `g ≥ g_max`, terminar.
@@ -201,12 +205,17 @@ Los diagramas están en `docs/diagramas/` (en formato `.mmd` y `.png`).
 
   `D_aviso = w_v·V_sal/V_ref + w_q·Q/Q_ref`: lo que la vecina está desfogando hacia esta intersección más lo que todavía tiene formado.
 - **D. Q-Learning:** es un MDP:
-  - **estado** = (eje en verde, nivel de fila propia, nivel de fila del otro eje, tiempo de verde);
+  - **estado** = (la fase en verde es de García Roel o de una transversal, nivel de fila propia, nivel de la fila más larga de las otras fases, tiempo de verde);
   - **acciones** = mantener o terminar;
   - **recompensa** = −0.02 por segundo-vehículo de espera − 0.2 por cada cambio de fase;
   - **actualización** = `Q ← Q + α[r + γ^τ·max Q(s') − Q]`, con τ = tiempo real entre decisiones (semi-MDP).
 
   Un escudo de seguridad impone g_min y g_max. Se entrena con 150 episodios del corredor con demanda al azar; los 3 controladores comparten la tabla y la actualizan con su propia experiencia. Las semillas de entrenamiento son distintas a las de evaluación.
+- **Mixta (propuesta):** cada controlador arranca con los tiempos fijos (A) y cada 0.5 s revisa el promedio de D de cada eje en los últimos 60 s. Con 4 fases, el eje García Roel toma la D de su fase más cargada (Oeste o Este) y el eje transversal la de Norte o Sur:
+  1. Si un eje tiene D ≥ `D_pico` (2.0) y el otro tiene ≤ `ratio_pico` × ese valor (0.5), entra a **modo pico** y usa las reglas de B.
+  2. Si los dos ejes bajan de `D_fin_pico` (0.7) y ya pasaron `min_pico` (120 s) en modo pico, regresa a los tiempos fijos.
+
+  Cada cruce decide por su cuenta, así que solo entra a modo pico el cruce que lo necesita. Los umbrales se recalibraron para el modelo de 4 fases: ahí D se mide por carril y en el pico vale ~2–2.5 (con el modelo de 2 fases y un carril se usaba 3.0 y 1.0). Con 2.0 y 0.7, en una primera semilla la mixta no sale peor que la fija en ningún escenario. Con este plan de Webster, en Baja algún cruce puede cargarse de un lado y entrar un rato a modo pico.
 
 ### Escenarios (aforos SEMEX, veh/h)
 
@@ -221,7 +230,7 @@ Los accesos de García Roel que vienen de otra intersección (Oeste de B y C, Es
 
 **Guion SEMEX** (30 min, permanencia 160 s): 0–10 min tráfico bajo, 10–20 min García Roel sube a 1,050 veh/h en A y 600 veh/h en C, 20–30 min vuelve a bajar. Es la demo que pidió Rodolfo: con tráfico normal no hay cambios, al subir el volumen se alarga el verde (primero en A, luego en B y C) y al bajar se le regresa el tiempo a las secundarias.
 
-Cada combinación de escenario y política se corre con 10 semillas (0–9). Las llegadas de Poisson dependen solo de la semilla, así que las cuatro políticas reciben exactamente los mismos vehículos. Cada corrida dura 1 h de medición más 5 min de calentamiento.
+Cada combinación de escenario y política se corre con 10 semillas (0–9). Las llegadas de Poisson dependen solo de la semilla, así que todas las políticas reciben exactamente los mismos vehículos. Cada corrida dura 1 h de medición más 5 min de calentamiento.
 
 ### Métricas
 
@@ -231,6 +240,8 @@ Cada combinación de escenario y política se corre con 10 semillas (0–9). Las
 - `Q_prom` y `Q_max`: fila total de los 12 accesos.
 - `throughput`: veh/h que salen del corredor.
 - `T_recorrido`: tiempo de recorrido.
+- `pct_ciclos_cambian`: % de ciclos en que el verde de García Roel cambia más de 1 s contra el ciclo anterior (estabilidad del plan).
+- `cambios_modo` y `min_pico`: cuántas veces la mixta entra o sale del modo pico, y cuántos minutos pasa en él.
 - % de mejora contra la política fija.
 
 Revisiones de seguridad que hace cada corrida:
@@ -240,7 +251,55 @@ Revisiones de seguridad que hace cada corrida:
 
 ## Resultados
 
-Ver `resultados/mejoras.csv` y el reporte técnico en `docs/`.
+**Caso base:** la política fija (4 fases por acceso, plan de Webster con ciclo de 150 s).
+**Cómo se mide:** las 5 métricas del reto, en todo el corredor (los 3 cruces y las 12 calles). Es el promedio de 10 semillas con las mismas llegadas para todas las políticas, con 5 min de calentamiento y 1 h de medición. La espera (`W_prom`) solo cuenta los coches que terminaron su recorrido. La que incluye a los que siguen adentro es `W_todos` y está en `resultados/resumen.csv`. Mejora = (fija − mixta) / fija; en el throughput, más es mejor.
+
+| Métrica | Escenario | Fija (caso base) | Mixta (propuesta) | Mejora |
+|---|---|---:|---:|---:|
+| Espera promedio por coche (s) | Baja | 19.8 | 19.8 | 0.0 % |
+| Espera promedio por coche (s) | Media | 27.8 | 27.0 | +2.7 % |
+| Espera promedio por coche (s) | Alta | 161.9 | 79.5 | +50.9 % |
+| Espera promedio por coche (s) | Alta balanceada | 21.5 | 21.5 | 0.0 % |
+| Fila promedio (coches) | Baja | 6.9 | 6.9 | 0.0 % |
+| Fila promedio (coches) | Media | 19.4 | 18.8 | +2.7 % |
+| Fila promedio (coches) | Alta | 170.4 | 69.7 | +59.1 % |
+| Fila promedio (coches) | Alta balanceada | 24.4 | 24.4 | 0.0 % |
+| Fila máxima (coches) | Baja | 25.8 | 25.8 | 0.0 % |
+| Fila máxima (coches) | Media | 50.8 | 48.7 | +4.1 % |
+| Fila máxima (coches) | Alta | 323.9 | 127.3 | +60.7 % |
+| Fila máxima (coches) | Alta balanceada | 57.7 | 57.7 | 0.0 % |
+| Throughput (coches/h) | Baja | 1,246.9 | 1,246.9 | 0.0 % |
+| Throughput (coches/h) | Media | 2,497.7 | 2,497.1 | 0.0 % |
+| Throughput (coches/h) | Alta | 2,676.9 | 2,874.7 | +7.4 % |
+| Throughput (coches/h) | Alta balanceada | 4,092.6 | 4,091.8 | 0.0 % |
+| Tiempo de recorrido (s) | Baja | 69.6 | 69.6 | 0.0 % |
+| Tiempo de recorrido (s) | Media | 83.9 | 82.7 | +1.4 % |
+| Tiempo de recorrido (s) | Alta | 217.2 | 148.2 | +31.8 % |
+| Tiempo de recorrido (s) | Alta balanceada | 65.7 | 65.7 | +0.1 % |
+
+En Baja y en la Alta balanceada nunca hay pico, así que la mixta da exactamente lo mismo que la fija. En Media un cruce entra a modo pico de vez en cuando; en promedio mejora 3 %, pero en 3 de 10 semillas queda un poco arriba de la fija. En la hora pico real (Alta) la espera baja a la mitad: casi todo el pico está en A (Int. 02), que pasa de 233 s a 76 s. B y C suben (8 → 19 s y 12 → 28 s) porque ahora les llegan más coches desde A.
+
+Espera promedio por coche en el corredor (s), todas las políticas, con la misma medida:
+
+| Política | Baja | Media | Alta | Alta balanceada |
+|---|---:|---:|---:|---:|
+| Fija | 19.8 | 27.8 | 161.9 | 21.5 |
+| C. Split | 19.8 | 26.8 | 121.3 | 21.5 |
+| B. Actuada | 19.4 | 24.6 | 60.0 | 26.7 |
+| B'. Actuada con permanencia | 21.7 | 44.0 | 93.2 | 42.6 |
+| D. Q-Learning | 18.0 | 31.9 | 78.2 | 40.9 |
+| Mixta (propuesta) | 19.8 | 27.0 | 79.5 | 21.5 |
+
+B pura espera menos que la mixta en Alta, pero cambia los verdes en casi la mitad de los ciclos aunque no haya pico, y en la Alta balanceada sale 24 % peor que la fija. La mixta nunca sale peor que la fija en promedio. Los CSV completos (con desviación estándar y por intersección) están en `resultados/`: `corridas.csv`, `resumen.csv` y `mejoras.csv`.
+
+## Limitaciones
+
+- Los umbrales de pico (`D_pico` = 2.0, `D_fin_pico` = 0.7) se calibraron con corridas de la simulación. Habría que validarlos con datos reales de los sensores.
+- En Media la mixta mejora 3 % en promedio, pero en 3 de las 10 semillas queda un poco peor que la fija.
+- En la hora pico, B y C esperan más que con la fija (8 → 19 s y 12 → 28 s), porque ahora les llegan los coches que antes se quedaban atorados en A.
+- Las vueltas siguen las proporciones de los aforos y cada calle tiene sus carriles reales, pero no modelamos peatones. Las llegadas son de Poisson con tasa fija dentro de cada escenario.
+- No tenemos los tiempos reales de los semáforos: el plan fijo se calcula con Webster.
+- No simulamos fallas de sensores.
 
 ## Parámetros configurables
 
@@ -253,5 +312,7 @@ Todos están en `PARAMETROS`, en `python/simulacion.py`, con su unidad y para qu
 - capacidad del carril (`largo_entrada` y `largo_veh`);
 - detectores (`pos_detector`, `largo_detector`, `ventana`);
 - políticas adaptativas (`w_q`, `w_o`, `w_v`, `D_bajo`, `D_alto`, `brecha`, `permanencia`, `paso_split`, `D_split`, `tolerancia_split`);
+- fases y plan fijo (`fases`, `plan_fijo`, `saturacion`), vueltas y carriles (`giros`, `carriles`, `v_giro`);
+- política mixta (`D_pico` = 2.0, `ratio_pico` = 0.5, `D_fin_pico` = 0.7, `min_pico` = 120 s, `ventana_pico` = 60 s);
 - Q-Learning (`alpha_rl`, `gamma_rl`, `castigo_espera`, `castigo_cambio`);
 - duración de la simulación (`duracion`, `calentamiento`, `dt`).
