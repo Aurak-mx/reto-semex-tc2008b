@@ -18,6 +18,7 @@ public class PeticionData
     public string escenario;
     public string politica;
     public int cuantos;      // cuántos segundos de simulación se piden (más de 1 cuando va en cámara rápida)
+    public int fases;        // modelo de semáforos: 2 (simulacion.py) o 4 (simulacion_4fases.py)
 }
 
 [Serializable]
@@ -40,6 +41,7 @@ public class AgentController : MonoBehaviour
     [NonSerialized] public float hasta;   // segundo de simulación hasta el que hacen falta datos
 
     string escenario, politica;
+    int fases = 2;
     Paleta paleta;
     Camera camArriba, camAbajo;
     int paso = 0;
@@ -54,10 +56,11 @@ public class AgentController : MonoBehaviour
     }
 
     // empieza una corrida nueva (al dar Play o al cambiar de escenario o de política)
-    public void Iniciar(string escenario, string politica, Paleta paleta, Camera camArriba, Camera camAbajo)
+    public void Iniciar(string escenario, string politica, int fases, Paleta paleta, Camera camArriba, Camera camAbajo)
     {
         this.escenario = escenario;
         this.politica = politica;
+        this.fases = fases;
         this.paleta = paleta;
         this.camArriba = camArriba;
         this.camAbajo = camAbajo;
@@ -82,6 +85,7 @@ public class AgentController : MonoBehaviour
         peticion.paso = paso;
         peticion.escenario = escenario;
         peticion.politica = politica;
+        peticion.fases = fases;
         peticion.cuantos = listo ? Mathf.Clamp(Mathf.CeilToInt(hasta - arriba.NumCuadros), 1, 30) : 1;
         string json = JsonUtility.ToJson(peticion);
         if (paso % 60 == 0) Debug.Log("Unity -> Python: " + json);

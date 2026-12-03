@@ -5,8 +5,13 @@
 //   Abajo:  la política adaptativa elegida (B actuada, C split coordinado o la mixta, la propuesta)
 // Los datos vienen de los JSON que deja Python en StreamingAssets (integración fuera de línea).
 //
+// Dos modelos de simulación: 2 fases (NS / EO, el que usa el equipo: simulacion.py) y 4 fases (un
+// verde por acceso con vueltas y carriles: simulacion_4fases.py). En vivo, agent.py corre el que se
+// pida; los replays guardados están en StreamingAssets (2 fases) y StreamingAssets/4fases.
+// F cambia de modelo y la simulación vuelve a empezar desde el segundo 1.
+//
 // Controles: 1-5 escenario (5 = guion SEMEX) | Q/W/E política de abajo | Tab intersección en foco
-//            V vista fija | Espacio pausa | + / - velocidad | flechas ±60 s | R reiniciar
+//            V vista fija | F 2 / 4 fases | H más datos | Espacio pausa | + / - velocidad | flechas ±60 s | R reiniciar
 // Cámara libre (las dos bandas se mueven igual):
 //   arrastrar = girar alrededor de lo que se ve al centro | Shift o botón de en medio + arrastrar = mover
 //   rueda = acercar / alejar | clic derecho (u Option) + arrastrar = voltear a ver, y con WASD / Q E = volar
@@ -36,9 +41,12 @@ public class DemoSEMEX : MonoBehaviour
     static readonly string[] VISTAS = { "corredor", "cenital", "intersección", "nivel de calle" };
     static readonly float[] VELOCIDADES = { 1, 2, 5, 10, 20 };
     static readonly Color[] COLOR_CRUCE = { new(1f, 0.62f, 0.2f), new(0.25f, 0.85f, 0.8f), new(0.95f, 0.45f, 0.75f), Color.white };
+    static readonly string[] NOMBRE_MODELO = { "2 fases", "4 fases" };
+    static readonly string[] CARPETA_MODELO = { "", "4fases" };   // subcarpeta de StreamingAssets con los replays
     const float BARRA = 66;
 
     int escenario = 2, politica = 2, vel = 2, vista = 0, foco = 0;
+    int modelo = 0;          // 0 = 2 fases, 1 = 4 fases
     float t = 1;
     bool pausa;
     bool detalle;   // H: tabla del controlador, detectores, gráfica, leyenda y ayuda de la cámara (apagado = vista para presentar)
@@ -95,6 +103,7 @@ public class DemoSEMEX : MonoBehaviour
             if (a[i] == "-grabar") carpetaVideo = a[i + 1];
             if (a[i] == "-cuadros") cuadrosVideo = int.Parse(a[i + 1]);
             if (a[i] == "-velocidad") vel = int.Parse(a[i + 1]);
+            if (a[i] == "-fases") modelo = a[i + 1] == "4" ? 1 : 0;
         }
         // las capturas y el video usan el replay guardado, para que siempre salgan igual
         if (rutaCaptura != null || carpetaVideo != null || System.Array.IndexOf(a, "-replay") >= 0 || agentes == null) enVivo = false;
@@ -118,11 +127,20 @@ public class DemoSEMEX : MonoBehaviour
 
     Replay Leer(string nombre)
     {
-        if (cache.TryGetValue(nombre, out var r)) return r;
-        var ruta = Path.Combine(Application.streamingAssetsPath, nombre + ".json");
+        string clave = CARPETA_MODELO[modelo] + "/" + nombre;
+        if (cache.TryGetValue(clave, out var r)) return r;
+        var ruta = Path.Combine(Application.streamingAssetsPath, CARPETA_MODELO[modelo], nombre + ".json");
         r = JsonUtility.FromJson<Replay>(File.ReadAllText(ruta));
-        cache[nombre] = r;
+        cache[clave] = r;
         return r;
+    }
+
+    // cambia entre el modelo de 2 y 4 fases: se detiene lo que iba y empieza otra vez desde el segundo 1
+    void CambiarModelo()
+    {
+        modelo = 1 - modelo;
+        Cargar();
+        t = 1;
     }
 
     // cambia de escenario o de política sin mover la cámara: los corredores de la escena
@@ -133,7 +151,7 @@ public class DemoSEMEX : MonoBehaviour
         if (enVivo)
         {
             // Python crea los modelos y manda los agentes paso a paso
-            agentes.Iniciar(e, POLITICAS[politica], paleta, camArriba, camAbajo);
+            agentes.Iniciar(e, POLITICAS[politica], modelo == 1 ? 4 : 2, paleta, camArriba, camAbajo);
             t = 1;
             return;
         }
@@ -272,6 +290,7 @@ public class DemoSEMEX : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.Tab)) { foco = (foco + 1) % arriba.N; PonerVista(); }
         if (Input.GetKeyDown(KeyCode.Space)) pausa = !pausa;
         if (Input.GetKeyDown(KeyCode.H)) detalle = !detalle;
+        if (Input.GetKeyDown(KeyCode.F)) CambiarModelo();
         if (Input.GetKeyDown(KeyCode.R)) t = 1;
         if (Input.GetKeyDown(KeyCode.V)) { vista = (vista + 1) % VISTAS.Length; PonerVista(); }
         if (Input.GetKeyDown(KeyCode.Equals) || Input.GetKeyDown(KeyCode.KeypadPlus)) vel = Mathf.Min(vel + 1, VELOCIDADES.Length - 1);
@@ -348,7 +367,7 @@ public class DemoSEMEX : MonoBehaviour
         // barra superior: dos renglones
         Caja(new Rect(0, 0, w, BARRA), new Color(0, 0, 0, 0.8f));
         int min = (int)t / 60, seg = (int)t % 60;
-        GUI.Label(new Rect(12, 6, 760, 24), $"<b>Reto SEMEX · Corredor García Roel (Int. 02 → 03 → 04)</b>   t = {min:00}:{seg:00}   ×{VELOCIDADES[vel]}{(pausa ? "  ⏸" : "")}   {modo}", normal);
+        GUI.Label(new Rect(12, 6, 760, 24), $"<b>Reto SEMEX · Corredor García Roel · {NOMBRE_MODELO[modelo]}</b>   t = {min:00}:{seg:00}   ×{VELOCIDADES[vel]}{(pausa ? "  ⏸" : "")}   {modo}", normal);
         Comparacion(new Rect(w - 800, 4, 790, 28));
         float bx = 12;
         for (int k = 0; k < ESCENARIOS.Length; k++)
@@ -360,6 +379,7 @@ public class DemoSEMEX : MonoBehaviour
         if (GUI.Button(new Rect(bx, 36, 150, 24), $"Tab foco: {Corredor3D.LETRAS[foco]}")) { foco = (foco + 1) % arriba.N; PonerVista(); }
         if (GUI.Button(new Rect(bx + 156, 36, 150, 24), $"V vista: {VISTAS[vista]}")) { vista = (vista + 1) % VISTAS.Length; PonerVista(); }
         if (GUI.Button(new Rect(bx + 312, 36, 130, 24), detalle ? "H menos datos" : "H más datos")) detalle = !detalle;
+        if (GUI.Button(new Rect(bx + 448, 36, 116, 24), $"F {NOMBRE_MODELO[modelo]}")) CambiarModelo();
         if (GUI.Button(new Rect(w - 60, 36, 50, 24), pausa ? "▶" : "⏸")) pausa = !pausa;
 
         Banda(arriba, new Rect(0, BARRA, w, bh));

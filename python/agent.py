@@ -10,13 +10,33 @@
 #
 # Corren DOS modelos con las mismas llegadas: tiempos fijos (arriba en Unity)
 # y la política adaptativa que se elija en Unity (abajo).
+#
+# Unity también dice qué modelo de semáforos usar (botón F):
+#   fases = 2 -> simulacion.py         (NS / EO, el modelo del equipo)
+#   fases = 4 -> simulacion_4fases.py  (un verde por acceso, con vueltas y carriles)
 
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import logging
 import json
 
-import simulacion as sim
+import os
+
+import numpy as np
+
+import simulacion
+import simulacion_4fases
 import aprendizaje
+
+MODELOS = {2: simulacion, 4: simulacion_4fases}
+# cada modelo tiene su propia tabla Q (su estado no significa lo mismo)
+TABLA_Q_4FASES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "resultados", "q_tabla_4fases.json")
+
+
+def tabla_q(fases):
+    if fases == 2:
+        return aprendizaje.cargar()
+    with open(TABLA_Q_4FASES) as f:
+        return np.array(json.load(f)["q"])
 
 PUERTO = 8585
 
@@ -29,8 +49,9 @@ NOMBRES = {"baja": "Baja", "media": "Media", "alta": "Alta",
 # 1. Crear un modelo y avanzarlo paso a paso
 # ----------------------------------------------------------------------------
 
-def crear_modelo(escenario, politica):
-    """Crea el corredor con sus agentes y lo deja listo en t = 0."""
+def crear_modelo(escenario, politica, fases=2):
+    """Crea el corredor con sus agentes (del modelo de 2 o 4 fases) y lo deja listo en t = 0."""
+    sim = MODELOS[fases]
     nombre = NOMBRES[escenario]
     if nombre == "Guion SEMEX":
         parametros = dict(sim.PARAMETROS, **sim.PARAMETROS_GUION, demanda=sim.GUION)
@@ -40,12 +61,13 @@ def crear_modelo(escenario, politica):
     parametros["seed"] = 0
     parametros["grabar"] = float("inf")     # que guarde el estado de cada segundo
     if politica == "qlearning":
-        parametros["q_tabla"] = aprendizaje.cargar()
+        parametros["q_tabla"] = tabla_q(fases)
     parametros["steps"] = int((parametros["calentamiento"] + parametros["duracion"]) / parametros["dt"])
 
     modelo = sim.Corredor(parametros)
     modelo.sim_setup()
     modelo.escenario = nombre
+    modelo.sim = sim
     return modelo
 
 
@@ -62,10 +84,11 @@ def avanzar(modelo):
 def estado(modelo, cuadros):
     """Lo que se le manda a Unity de un modelo: datos del corredor + los segundos nuevos."""
     p = modelo.p
+    sim = modelo.sim
     demanda = p.demanda
     if modelo.escenario == "Guion SEMEX":
         demanda = [d[1][1] for d in demanda]
-    return {
+    datos = {
         "escenario": modelo.escenario,
         "politica": p.politica,
         "nombre_politica": sim.POLITICAS[p.politica],
@@ -86,13 +109,16 @@ def estado(modelo, cuadros):
         "largo_detector": p.largo_detector,
         "cuadros": cuadros,
     }
+    if hasattr(modelo, "n_carriles"):    # solo el modelo de 4 fases tiene carriles por acceso
+        datos["carriles"] = [modelo.n_carriles[(c, a)][0] for c in range(modelo.n) for a in sim.ACCESOS]
+    return datos
 
 
 # ----------------------------------------------------------------------------
 # 2. Servidor (basado en tc2008B_server.py)
 # ----------------------------------------------------------------------------
 
-modelos = {"fija": None, "adaptativa": None, "escenario": None, "politica": None}
+modelos = {"fija": None, "adaptativa": None, "escenario": None, "politica": None, "fases": None}
 
 
 def paso_de_simulacion(peticion):
@@ -100,15 +126,18 @@ def paso_de_simulacion(peticion):
     escenario = peticion.get("escenario", "alta")
     politica = peticion.get("politica", "mixta")
     cuantos = max(1, min(int(peticion.get("cuantos", 1)), 30))
+    fases = 4 if int(peticion.get("fases", 2)) == 4 else 2
 
-    # primer paso, o cambiaron el escenario o la política en Unity: modelos nuevos
-    nuevo = peticion.get("paso", 0) == 0 or escenario != modelos["escenario"] or politica != modelos["politica"]
+    # primer paso, o cambiaron el escenario, la política o el modelo en Unity: modelos nuevos
+    nuevo = (peticion.get("paso", 0) == 0 or escenario != modelos["escenario"]
+             or politica != modelos["politica"] or fases != modelos["fases"])
     if nuevo:
-        modelos["fija"] = crear_modelo(escenario, "fija")
-        modelos["adaptativa"] = crear_modelo(escenario, politica)
+        modelos["fija"] = crear_modelo(escenario, "fija", fases)
+        modelos["adaptativa"] = crear_modelo(escenario, politica, fases)
         modelos["escenario"] = escenario
         modelos["politica"] = politica
-        logging.info("Modelos nuevos: %s, fija vs %s", NOMBRES[escenario], politica)
+        modelos["fases"] = fases
+        logging.info("Modelos nuevos (%d fases): %s, fija vs %s", fases, NOMBRES[escenario], politica)
 
     fija, adaptativa = [], []
     for _ in range(cuantos):
