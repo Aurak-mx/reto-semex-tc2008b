@@ -75,6 +75,7 @@ def estado(modelo, cuadros):
         "permanencia": p.permanencia,
         "cruces": sim.CRUCES[:modelo.n],
         "accesos": sim.ACCESOS,
+        "carriles": [modelo.n_carriles[(c, a)][0] for c in range(modelo.n) for a in sim.ACCESOS],
         "calles": [sim.CALLES[c][a] for c in range(modelo.n) for a in sim.ACCESOS],
         "demanda": [round(demanda[c].get(a, 0)) if sim.viene_de(c, a, modelo.n) is None else -1
                     for c in range(modelo.n) for a in sim.ACCESOS],

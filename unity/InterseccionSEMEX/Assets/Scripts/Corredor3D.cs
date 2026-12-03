@@ -45,7 +45,18 @@ public class Corredor3D : MonoBehaviour
 
     // prefabs (Assets/Prefabs)
     public GameObject[] cochePrefabs;   // sedán, camioneta y pickup
+    [Tooltip("Qué tan seguido sale cada prefab de coche (mismo orden que Coche Prefabs). Vacío = 5 sedán, 3 camioneta, 2 pickup")]
+    public float[] pesos;
     public GameObject semaforoPrefab;
+
+    // escena final: los carriles siguen las rutas de checkpoints (Ruta) en lugar de ir en línea recta
+    [Tooltip("Objeto con las Ruta (checkpoints) de la calle real. Vacío = corredor recto de antes")]
+    public Transform trazado;
+    [Tooltip("Capa de sus coches, semáforos y detectores (-1 = no cambiar). Así las dos cámaras ven el mismo entorno y cada una solo sus coches")]
+    public int capa = -1;
+    readonly Dictionary<int, Ruta> rutaDe = new();      // cruce * 4 + acceso -> ruta del que sigue derecho
+    readonly Dictionary<int, Ruta> rutaMov = new();     // cruce * 16 + acceso * 4 + salida -> ruta de ese movimiento
+    public bool ConRutas => trazado != null;
 
     Paleta paleta;
     readonly List<Cuadro> cuadros = new();              // un cuadro por segundo de simulación
@@ -68,9 +79,17 @@ public class Corredor3D : MonoBehaviour
     // en Play: usar estos datos (cambia letreros y quita los coches del escenario anterior)
     public void Usar(Replay d, Paleta p, Camera cam)
     {
-        if (d.n_cruces != n || d.separacion != sep)
+        if (d.n_cruces != n || (!ConRutas && d.separacion != sep))
             Debug.LogWarning($"{name}: la escena se armó con otra geometría; vuelve a correr SEMEX/1. Construir escena");
         datos = d;
+        if (ConRutas)
+        {
+            // con rutas la geometría de Python solo se usa para el mapeo por tramos
+            sep = d.separacion;
+            L = d.largo_entrada;
+            W = d.ancho_cruce;
+            BuscarRutas();
+        }
         paleta = p;
         camara = cam;
         cuadroIdx = -1;
@@ -81,13 +100,64 @@ public class Corredor3D : MonoBehaviour
         Letreros();
     }
 
-    // qué prefab le toca a cada agente: 5 de cada 10 son sedán, 3 camioneta y 2 pickup.
-    // Depende solo del id, así el mismo agente es el mismo coche arriba y abajo.
+    // qué prefab le toca a cada agente: 5 de cada 10 son sedán, 3 camioneta y 2 pickup
+    // (o según los pesos, si se pusieron). Depende solo del id, así el mismo agente es
+    // el mismo coche arriba y abajo.
     int TipoDe(int id)
     {
-        int r = id % 10;
-        int tipo = r < 5 ? 0 : r < 8 ? 1 : 2;
-        return Mathf.Min(tipo, cochePrefabs.Length - 1);
+        if (pesos == null || pesos.Length != cochePrefabs.Length)
+        {
+            int r = id % 10;
+            int tipo = r < 5 ? 0 : r < 8 ? 1 : 2;
+            return Mathf.Min(tipo, cochePrefabs.Length - 1);
+        }
+        float total = 0;
+        foreach (var p in pesos) total += Mathf.Max(0, p);
+        // número "al azar" pero fijo para cada id
+        uint h = (uint)id * 2654435761u;
+        float u = ((h >> 8) & 0xFFFF) / 65536f * total;
+        for (int k = 0; k < pesos.Length; k++)
+        {
+            u -= Mathf.Max(0, pesos[k]);
+            if (u < 0) return k;
+        }
+        return pesos.Length - 1;
+    }
+
+    // rutas del trazado por cruce y acceso
+    void BuscarRutas()
+    {
+        rutaDe.Clear();
+        rutaMov.Clear();
+        foreach (var r in trazado.GetComponentsInChildren<Ruta>())
+            foreach (int c in r.cruces)
+            {
+                int s = r.salida >= 0 ? r.salida : r.acceso ^ 1;   // ^ 1: Norte<->Sur, Este<->Oeste
+                rutaMov[c * 16 + r.acceso * 4 + s] = r;
+                if (s == (r.acceso ^ 1)) rutaDe[c * 4 + r.acceso] = r;
+            }
+        // accesos sin ruta derecho (Nogales: derecho sería Ahuehuetes, de un sentido): cualquier
+        // ruta del acceso sirve para el semáforo y el detector, porque todas comparten la entrada
+        foreach (var par in rutaMov)
+        {
+            int c = par.Key / 16, a = par.Key / 4 % 4;
+            if (!rutaDe.ContainsKey(c * 4 + a)) rutaDe[c * 4 + a] = par.Value;
+        }
+        for (int c = 0; c < n; c++)
+            for (int a = 0; a < 4; a++)
+                if (!rutaDe.ContainsKey(c * 4 + a)) Debug.LogWarning($"{name}: falta la ruta del cruce {LETRAS[c]}, acceso {a}");
+    }
+
+    void PrepararRutas()
+    {
+        var hechas = new HashSet<Ruta>();
+        foreach (var r in rutaMov.Values) if (hechas.Add(r)) r.Preparar(L, W, sep);
+    }
+
+    static void PonerCapa(GameObject go, int capa)
+    {
+        if (capa < 0) return;
+        foreach (var t in go.GetComponentsInChildren<Transform>(true)) t.gameObject.layer = capa;
     }
 
     // en vivo: llegaron más segundos de Python
@@ -106,10 +176,25 @@ public class Corredor3D : MonoBehaviour
     }
 
     static Vector3 Derecha(Vector3 d) => new(d.z, 0, -d.x);
+    public const float ANCHO_CARRIL = 3.2f;   // m entre carriles cuando un acceso tiene varios
 
-    public Vector3 Centro(int c) => transform.position + new Vector3(c * sep, 0, 0);
-    public Vector3 CentroCorredor => transform.position + new Vector3((N - 1) * sep / 2, 0, 0);
-    public float Largo => (N - 1) * sep + 2 * Mitad;
+    public Vector3 Centro(int c)
+    {
+        if (ConRutas)
+        {
+            if (rutaDe.Count == 0) BuscarRutas();
+            // centro del cruce: entre las líneas de alto de García Roel en los dos sentidos
+            if (rutaDe.TryGetValue(c * 4 + 3, out var o) && rutaDe.TryGetValue(c * 4 + 2, out var e))
+            {
+                o.Preparar(L, W, sep);
+                e.Preparar(L, W, sep);
+                return (o.CentroCruce(c) + e.CentroCruce(c)) / 2;
+            }
+        }
+        return transform.position + new Vector3(c * sep, 0, 0);
+    }
+    public Vector3 CentroCorredor => ConRutas ? (Centro(0) + Centro(N - 1)) / 2 : transform.position + new Vector3((N - 1) * sep / 2, 0, 0);
+    public float Largo => ConRutas ? Vector3.Distance(Centro(0), Centro(N - 1)) + 2 * Mitad : (N - 1) * sep + 2 * Mitad;
 
     // posición en el mundo de un punto a s metros del inicio del carril (intersección c, acceso a)
     Vector3 Punto(int c, int a, float s, float altura = 0)
@@ -150,6 +235,7 @@ public class Corredor3D : MonoBehaviour
     // nombre de la calle al inicio del carril (las de García Roel entre dos cruces dicen de dónde vienen)
     void Letreros()
     {
+        if (nombres == null || nombres.Length < N * 4) return;   // la escena final no trae letreros
         for (int c = 0; c < N; c++)
             for (int a = 0; a < 4; a++)
             {
@@ -261,6 +347,64 @@ public class Corredor3D : MonoBehaviour
         Letreros();
     }
 
+    // escena final: solo semáforos y detectores, colocados sobre las rutas del trazado.
+    // Las calles y edificios los pone uno a mano (PolygonCity); los coches salen en Play.
+    public void ConstruirEnRutas(Replay d, Paleta p)
+    {
+        for (int k = transform.childCount - 1; k >= 0; k--)
+        {
+            var hijo = transform.GetChild(k).gameObject;
+            if (Application.isPlaying) Destroy(hijo); else DestroyImmediate(hijo);
+        }
+        datos = d;
+        paleta = p;
+        n = d.n_cruces;
+        L = d.largo_entrada;
+        W = d.ancho_cruce;
+        sep = d.separacion;
+        semaforos = new Semaforo[n * 4];
+        detectores = new Renderer[n * 4];
+        nombres = new TextMesh[0];
+        BuscarRutas();
+        PrepararRutas();
+
+        var matDetector = paleta.Unlit(new Color(0.1f, 0.25f, 0.45f), "Detector libre");
+        for (int c = 0; c < n; c++)
+        {
+            var raiz = new GameObject($"Intersección {LETRAS[c]}").transform;
+            raiz.SetParent(transform, false);
+            raiz.position = Centro(c);
+            for (int a = 0; a < 4; a++)
+            {
+                if (!rutaDe.TryGetValue(c * 4 + a, out var ruta)) continue;
+                int k = c * 4 + a;
+                int nCarriles = d.carriles != null && k < d.carriles.Length ? Mathf.Max(1, d.carriles[k]) : 1;
+
+                // detector de lazo: de pos_detector + largo_detector a pos_detector antes del alto
+                ruta.EnAlto(c, d.pos_detector + d.largo_detector, out var p1, out _);
+                ruta.EnAlto(c, d.pos_detector, out var p2, out var dirDet);
+                var det = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                det.name = "Detector " + d.accesos[a];
+                if (Application.isPlaying) Destroy(det.GetComponent<Collider>()); else DestroyImmediate(det.GetComponent<Collider>());
+                det.transform.SetParent(raiz, true);
+                det.transform.SetPositionAndRotation((p1 + p2) / 2 + Vector3.up * 0.06f, Quaternion.LookRotation(dirDet));
+                det.transform.localScale = new Vector3(nCarriles * ANCHO_CARRIL - 0.6f, 0.02f, Mathf.Max(1f, Vector3.Distance(p1, p2)));
+                det.GetComponent<Renderer>().sharedMaterial = matDetector;
+                PonerCapa(det, capa);
+                detectores[k] = det.GetComponent<Renderer>();
+
+                // semáforo: a la derecha de la línea de alto, viendo hacia los coches que llegan
+                ruta.EnAlto(c, 1f, out var alto, out var dir);
+                var sem = Instanciar(semaforoPrefab);
+                sem.transform.SetParent(raiz, true);
+                sem.name = "Semáforo " + d.accesos[a];
+                sem.transform.SetPositionAndRotation(alto + Derecha(dir.normalized) * (nCarriles * ANCHO_CARRIL / 2 + 1.5f), Quaternion.LookRotation(-dir));
+                PonerCapa(sem, capa);
+                semaforos[k] = sem.GetComponent<Semaforo>();
+            }
+        }
+    }
+
     public int NumCuadros => cuadros.Count;
 
     public Cuadro CuadroEn(float t)
@@ -294,18 +438,22 @@ public class Corredor3D : MonoBehaviour
             }
         }
 
+        if (ConRutas) PrepararRutas();   // por si se movió algún checkpoint
         var planos = camara != null ? GeometryUtility.CalculateFrustumPlanes(camara) : null;
         visibles = 0;
         totales = c.ids.Length;
         for (int k = 0; k < c.ids.Length; k++)
         {
             int id = c.ids[k], a = c.acc[k], cr = c.cru[k];
+            int s = c.sal != null && k < c.sal.Length ? c.sal[k] : a ^ 1;
             float x = c.x[k];
+            float lat = c.lat != null && k < c.lat.Length ? c.lat[k] : 0f;
             if (siguiente.TryGetValue(id, out int j))
             {
                 // si en el siguiente segundo ya pasó a la otra intersección, su x se cuenta desde allá
                 float xn = n.cru[j] == cr ? n.x[j] : n.x[j] + sep;
                 x = Mathf.Lerp(c.x[k], xn, f);
+                if (n.lat != null && j < n.lat.Length) lat = Mathf.Lerp(lat, n.lat[j], f);   // cambio de carril
             }
             if (!activos.TryGetValue(id, out var coche))
             {
@@ -314,9 +462,17 @@ public class Corredor3D : MonoBehaviour
                 coche.name = "Coche " + id;
                 coche.id = id;
                 coche.Pintar(paleta.Lit(ColorAcceso[a]));
+                coche.ElegirColor(id);
+                PonerCapa(coche.gameObject, capa);
                 activos[id] = coche;
             }
-            coche.Colocar(Punto(cr, a, x - datos.largo_veh / 2), DIR[a], c.est[k], x, paleta);
+            if (ConRutas && (rutaMov.TryGetValue(cr * 16 + a * 4 + s, out var ruta) || rutaDe.TryGetValue(cr * 4 + a, out ruta)))
+            {
+                ruta.Colocar(cr, x, datos.largo_veh, sep, out var pos, out var dir);
+                pos += Derecha(dir.normalized) * lat * ANCHO_CARRIL;
+                coche.Colocar(pos, dir, c.est[k], x, paleta);
+            }
+            else coche.Colocar(Punto(cr, a, x - datos.largo_veh / 2), DIR[a], c.est[k], x, paleta);
 
             // View Frustum Culling: si la caja del coche no toca la vista de la cámara, no se dibuja
             bool ve = planos == null || GeometryUtility.TestPlanesAABB(planos, new Bounds(coche.transform.position + Vector3.up, new Vector3(4.6f, 2.2f, 4.6f)));
@@ -331,6 +487,7 @@ public class Corredor3D : MonoBehaviour
             var e = c.cr[cr];
             for (int a = 0; a < 4; a++)
             {
+                if (semaforos[cr * 4 + a] == null || detectores[cr * 4 + a] == null) continue;
                 semaforos[cr * 4 + a].Poner(e.luz[a], parpadeo, paleta);
                 detectores[cr * 4 + a].sharedMaterial = paleta.Unlit(e.det[a] == 1 ? new Color(0.1f, 0.95f, 1f) : new Color(0.1f, 0.25f, 0.45f));
             }

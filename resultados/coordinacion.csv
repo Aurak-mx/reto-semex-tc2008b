@@ -1,7 +1,7 @@
 escenario,variante,W_prom,W_A,W_B,W_C,Q_prom,throughput,cambios_plan
-Alta,A. Tiempos fijos,161.9,233.1,8.5,12.4,170.4,2676.9,0.0
-Alta,C. Split con aviso,121.3,136.7,22.0,28.6,109.0,2796.2,10.3
-Alta,C. Split sin aviso,142.5,171.0,24.8,26.0,131.0,2762.2,8.6
-Media,A. Tiempos fijos,27.8,22.0,8.4,12.8,19.4,2497.7,0.0
-Media,C. Split con aviso,26.8,17.3,10.4,14.3,18.7,2496.8,2.8
-Media,C. Split sin aviso,27.0,17.3,11.2,13.9,18.8,2496.8,2.5
+Alta,A. Tiempos fijos,201.6,118.7,117.1,121.2,235.7,2330.8,0.0
+Alta,C. Split con aviso,205.8,123.2,115.6,125.7,266.9,2228.7,12.8
+Alta,C. Split sin aviso,198.1,118.2,106.9,124.8,281.6,2171.9,12.4
+Media,A. Tiempos fijos,182.5,89.9,117.3,112.7,154.4,2228.1,0.0
+Media,C. Split con aviso,183.6,93.2,118.3,120.7,196.2,1954.1,10.4
+Media,C. Split sin aviso,192.3,93.7,126.7,125.5,171.0,2086.7,9.8

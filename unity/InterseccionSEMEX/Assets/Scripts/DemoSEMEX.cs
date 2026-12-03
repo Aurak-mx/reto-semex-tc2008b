@@ -69,6 +69,12 @@ public class DemoSEMEX : MonoBehaviour
         pixel.Apply();
         if (camArriba == null) camArriba = CrearCamara("Cámara fija");
         if (camAbajo == null) camAbajo = CrearCamara("Cámara adaptativa");
+        // escena final: los dos corredores comparten el entorno y cada cámara solo ve sus coches
+        if (arriba != null && abajo != null && arriba.capa >= 0 && abajo.capa >= 0)
+        {
+            camArriba.cullingMask &= ~(1 << abajo.capa);
+            camAbajo.cullingMask &= ~(1 << arriba.capa);
+        }
         LeerArgumentos();
         Cargar();
         PonerVista();
@@ -421,7 +427,7 @@ public class DemoSEMEX : MonoBehaviour
             string col = e.intervalo == "verde" ? "#3dff6e" : e.intervalo == "intermitente" ? "#a8ff9e" : e.intervalo == "amarillo" ? "#ffd21a" : "#ff5555";
             string fase = e.intervalo == "todo_rojo" ? "todo rojo" : $"{e.fase} {e.intervalo}";
             GUI.Label(new Rect(tabla.x + 8 + xs[1], y, 170, 18), $"<color={col}><b>{fase}</b></color> {e.tf:0} s", chico);
-            string plan = e.verdes[0] > 0 ? $"{e.verdes[0]} / {e.verdes[1]} s" : "variable";
+            string plan = e.verdes != null && e.verdes.Length > 0 && e.verdes[0] > 0 ? string.Join("/", e.verdes) + " s" : "variable";
             GUI.Label(new Rect(tabla.x + 8 + xs[2], y, 90, 18), plan, chico);
             int fila = 0;
             foreach (var q in e.Q) fila += q;

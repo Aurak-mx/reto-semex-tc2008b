@@ -56,7 +56,7 @@ def guardar(q, historia):
     os.makedirs(os.path.dirname(ARCHIVO_Q), exist_ok=True)
     with open(ARCHIVO_Q, "w") as f:
         json.dump({"forma": list(sim.FORMA_Q), "q": q.tolist(), "historia": historia,
-                   "estado": "(eje 0=NS 1=EO, fila mía 0-3, fila otra 0-3, verde 0-2)", "acciones": ["MANTENER", "TERMINAR"]}, f)
+                   "estado": "(fase 0=transversal 1=García Roel, fila mía 0-3, fila otra 0-3, verde 0-2)", "acciones": ["MANTENER", "TERMINAR"]}, f)
     r = np.array([h["recompensa"] for h in historia])
     w = np.array([h["W_prom"] for h in historia])
     suave = lambda x: np.convolve(x, np.ones(15) / 15, mode="valid")
@@ -88,7 +88,7 @@ if __name__ == "__main__":
     print("Tabla Q guardada en", ARCHIVO_Q)
     # política aprendida, legible
     nombres = ["0-2", "3-6", "7-12", ">12"]
-    for e, eje in enumerate(["NS", "EO"]):
-        print(f"\nVerde en {eje}: fila mía (filas) x fila del otro eje (columnas), con 20-40 s de verde")
+    for e, eje in enumerate(["una calle transversal", "García Roel"]):
+        print(f"\nVerde en {eje}: fila mía (filas) x fila más larga de las otras fases (columnas), con 20-40 s de verde")
         for i in range(4):
             print(f"  {nombres[i]:>5}: " + " ".join("T" if q[e, i, j, 1, 1] > q[e, i, j, 1, 0] else "M" for j in range(4)))

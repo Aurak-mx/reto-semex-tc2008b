@@ -159,7 +159,7 @@ def series_en_el_tiempo():
             fila = pd.Series(m.fila_t).rolling(60).mean()
             axes[0].plot(np.arange(len(fila)) / 60, fila, label=sim.POLITICAS[pol], color=COLOR[pol])
             for c, estilo in zip(m.controladores[:2], ["-", "--"]):
-                eo = [(inicio, g) for e, g, inicio in c.verdes_dados if e == "EO"]
+                eo = [(inicio, g) for e, g, inicio in c.verdes_dados if e == c.fases[c.inicio][0]]
                 axes[1].step([a / 60 for a, _ in eo], [g for _, g in eo], where="post", color=COLOR[pol], ls=estilo,
                              label=f"{sim.POLITICAS[pol]} ({c.letra})" if pol == "split" else None)
             eventos = [e for c in m.controladores for e in c.eventos]
@@ -169,7 +169,7 @@ def series_en_el_tiempo():
         axes[0].set_ylabel("fila total del corredor (veh)\npromedio móvil 60 s")
         axes[0].set_title(f"Escenario {escenario}: fila y verde de García Roel en el tiempo (semilla 0)")
         axes[0].legend(fontsize=8)
-        axes[1].set_ylabel("verde EO (s)\nA continua, B punteada")
+        axes[1].set_ylabel("verde de García Roel\nhacia el este (s)\nA continua, B punteada")
         axes[1].set_xlabel("tiempo (min)")
         axes[1].legend(fontsize=7)
         for ax in axes:
@@ -275,7 +275,7 @@ def guion():
         axes[2].plot(np.arange(len(fila)) / 60, fila, color=COLOR[pol], label=sim.POLITICAS[pol])
         if pol in ["fija", "split"]:
             for c, estilo in zip(m.controladores, ["-", "--", ":"]):
-                eo = [(inicio, g) for e, g, inicio in c.verdes_dados if e == "EO"]
+                eo = [(inicio, g) for e, g, inicio in c.verdes_dados if e == c.fases[c.inicio][0]]
                 axes[1].step([a / 60 for a, _ in eo], [g for _, g in eo], where="post", color=COLOR[pol], ls=estilo,
                              label=f"{sim.POLITICAS[pol]} · {c.letra}")
         eventos = [e for c in m.controladores for e in c.eventos]
@@ -314,6 +314,7 @@ def replay(args):
         "escenario": escenario, "politica": pol, "nombre_politica": sim.POLITICAS[pol],
         "n_cruces": m.n, "separacion": m.fin_ruta, "desfase": p["desfase"], "permanencia": p["permanencia"],
         "cruces": sim.CRUCES[:m.n], "accesos": sim.ACCESOS,
+        "carriles": [m.n_carriles[(c, a)][0] for c in range(m.n) for a in sim.ACCESOS],
         "calles": [sim.CALLES[c][a] for c in range(m.n) for a in sim.ACCESOS],
         "demanda": [round(dem_tabla[c].get(a, 0)) if sim.viene_de(c, a, m.n) is None else -1
                     for c in range(m.n) for a in sim.ACCESOS],
