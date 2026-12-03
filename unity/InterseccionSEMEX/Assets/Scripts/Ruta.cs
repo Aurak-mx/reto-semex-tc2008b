@@ -176,8 +176,27 @@ public class Ruta : MonoBehaviour
     }
 
 #if UNITY_EDITOR
+    // las rutas y sus checkpoints solo se dibujan si se prende SEMEX/Mostrar rutas (apagado por defecto)
+    const string PREF_MOSTRAR = "SEMEX.MostrarRutas";
+    static bool Mostrar => UnityEditor.EditorPrefs.GetBool(PREF_MOSTRAR, false);
+
+    [UnityEditor.MenuItem("SEMEX/Mostrar rutas")]
+    static void CambiarMostrar()
+    {
+        UnityEditor.EditorPrefs.SetBool(PREF_MOSTRAR, !Mostrar);
+        UnityEditor.SceneView.RepaintAll();
+    }
+
+    [UnityEditor.MenuItem("SEMEX/Mostrar rutas", true)]
+    static bool PalomitaMostrar()
+    {
+        UnityEditor.Menu.SetChecked("SEMEX/Mostrar rutas", Mostrar);
+        return true;
+    }
+
     void OnDrawGizmos()
     {
+        if (!Mostrar) return;
         var cps = Checkpoints();
         if (cps.Count < 2) return;
         if (!Application.isPlaying) Preparar(150, 14, 264);   // en Play ya la preparó Corredor3D con la geometría de Python

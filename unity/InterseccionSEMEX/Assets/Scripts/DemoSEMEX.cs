@@ -41,6 +41,7 @@ public class DemoSEMEX : MonoBehaviour
     int escenario = 2, politica = 2, vel = 2, vista = 0, foco = 0;
     float t = 1;
     bool pausa;
+    bool detalle;   // H: tabla del controlador, detectores, gráfica, leyenda y ayuda de la cámara (apagado = vista para presentar)
     Paleta paleta;
     Texture2D pixel;
     GUIStyle chico, normal, titulo, grande;
@@ -270,6 +271,7 @@ public class DemoSEMEX : MonoBehaviour
         if (!volando && Input.GetKeyDown(KeyCode.E)) { politica = 2; Cargar(); }
         if (Input.GetKeyDown(KeyCode.Tab)) { foco = (foco + 1) % arriba.N; PonerVista(); }
         if (Input.GetKeyDown(KeyCode.Space)) pausa = !pausa;
+        if (Input.GetKeyDown(KeyCode.H)) detalle = !detalle;
         if (Input.GetKeyDown(KeyCode.R)) t = 1;
         if (Input.GetKeyDown(KeyCode.V)) { vista = (vista + 1) % VISTAS.Length; PonerVista(); }
         if (Input.GetKeyDown(KeyCode.Equals) || Input.GetKeyDown(KeyCode.KeypadPlus)) vel = Mathf.Min(vel + 1, VELOCIDADES.Length - 1);
@@ -357,14 +359,16 @@ public class DemoSEMEX : MonoBehaviour
         bx += 3 * 122 + 16;
         if (GUI.Button(new Rect(bx, 36, 150, 24), $"Tab foco: {Corredor3D.LETRAS[foco]}")) { foco = (foco + 1) % arriba.N; PonerVista(); }
         if (GUI.Button(new Rect(bx + 156, 36, 150, 24), $"V vista: {VISTAS[vista]}")) { vista = (vista + 1) % VISTAS.Length; PonerVista(); }
+        if (GUI.Button(new Rect(bx + 312, 36, 130, 24), detalle ? "H menos datos" : "H más datos")) detalle = !detalle;
         if (GUI.Button(new Rect(w - 60, 36, 50, 24), pausa ? "▶" : "⏸")) pausa = !pausa;
 
         Banda(arriba, new Rect(0, BARRA, w, bh));
         Banda(abajo, new Rect(0, BARRA + bh, w, bh));
         Caja(new Rect(0, BARRA + bh - 1, w, 3), new Color(0, 0, 0, 0.9f));
+        if (!detalle) return;
 
-        // leyenda de estados (arriba a la derecha)
-        float lx = w - 132, ly = BARRA + 8;
+        // leyenda de estados (arriba a la derecha, debajo de las cajas de modo de cada cruce)
+        float lx = w - 132, ly = BARRA + 64;
         Caja(new Rect(lx - 6, ly - 4, 128, 5 * 18 + 8), new Color(0, 0, 0, 0.55f));
         for (int k = 0; k < 5; k++)
         {
@@ -411,19 +415,21 @@ public class DemoSEMEX : MonoBehaviour
         GUI.Label(new Rect(r.x + 16, r.y + 7, 750, 24), $"{d.nombre_politica}   <size=12><color=#aaaaaa>escenario {d.escenario} · desfase {d.desfase:0} s{extra}</color></size>", titulo);
         GUI.Label(new Rect(r.x + 16, r.y + 29, 750, 22),
             $"Espera prom.: <b>{cu.wprom:0.0} s</b>   Salieron: <b>{cu.proc}</b>   Fila total: <b>{filaTotal}</b>   " +
-            $"<color=#aaaaaa>{(d.W_final > 0 ? $"Hora completa: {d.W_final:0.0} s · " : "")}VFC {c.visibles}/{c.totales} coches dibujados</color>", chico);
+            $"<color=#aaaaaa>{(d.W_final > 0 ? $"Hora completa: {d.W_final:0.0} s" : "")}{(detalle ? $" · VFC {c.visibles}/{c.totales} coches dibujados" : "")}</color>", chico);
 
-        // modo de cada cruce: gris = plan fijo, azul = modo pico de la mixta
+        // modo de cada cruce: gris = plan fijo, azul = modo pico de la mixta (pegadas a la derecha)
         if (d.politica == "fija" || d.politica == "mixta")
         {
             for (int k = 0; k < c.N; k++)
             {
                 bool pico = cu.cr[k].modo == "pico";
-                var caja = new Rect(r.x + 776 + k * 168, r.y + 6, 160, 46);
+                var caja = new Rect(r.xMax - 8 - (c.N - k) * 168 + 8, r.y + 6, 160, 46);
                 Caja(caja, pico ? new Color(0.16f, 0.47f, 0.84f, 0.95f) : new Color(0.30f, 0.32f, 0.36f, 0.9f));
                 GUI.Label(caja, $"<color=#ffffff>{Corredor3D.LETRAS[k]} · {(pico ? "MODO PICO" : "FIJO")}</color>", grande);
             }
         }
+
+        if (!detalle) return;
 
         // tabla del corredor: un renglón por intersección
         float th = 20 * (c.N + 1) + 10;
