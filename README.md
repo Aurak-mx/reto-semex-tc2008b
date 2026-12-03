@@ -292,6 +292,14 @@ Espera promedio por coche en el corredor (s), todas las políticas, con la misma
 
 B pura espera menos que la mixta en Alta, pero cambia los verdes en casi la mitad de los ciclos aunque no haya pico, y en la Alta balanceada sale 24 % peor que la fija. La mixta nunca sale peor que la fija en promedio. Los CSV completos (con desviación estándar y por intersección) están en `resultados/`: `corridas.csv`, `resumen.csv` y `mejoras.csv`.
 
+## Limitaciones
+
+- El umbral de pico `D_pico` = 3.0 lo elegimos con estas mismas corridas (con 2.5 gana más en Alta pero empeora la Alta balanceada). Habría que validarlo con datos reales de los sensores.
+- En Media la mixta mejora 3 % en promedio, pero en 3 de las 10 semillas queda un poco peor que la fija.
+- En la hora pico, B y C esperan más que con la fija (8 → 19 s y 12 → 28 s), porque ahora les llegan los coches que antes se quedaban atorados en A.
+- Cada acceso es un solo carril recto: no modelamos vueltas, varios carriles ni peatones. Las llegadas son de Poisson con tasa fija dentro de cada escenario.
+- No simulamos fallas de sensores.
+
 ## Parámetros configurables
 
 Todos están en `PARAMETROS`, en `python/simulacion.py`, con su unidad y para qué sirven:
