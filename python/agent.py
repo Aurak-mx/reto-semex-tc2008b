@@ -1,4 +1,4 @@
-# agent.py — backend del Reto SEMEX (se corre en VS Code: python agent.py)
+# agent.py: backend del Reto SEMEX (se corre en VS Code: python agent.py)
 #
 # Aquí se crean los agentes (vehículos, detectores, semáforos y controladores)
 # con AgentPy y Unity solo los dibuja. Estrategia "pull en red", como en clase:
