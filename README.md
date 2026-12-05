@@ -12,7 +12,7 @@ Marcelo Guillé Martínez · Bruno Chavana · Christopher Evans · Francisco Dan
 | | Archivo |
 |---|---|
 | Reporte final (PDF, 10 páginas) | [`docs/reporte_final/Equipo02_SEMEX_ReporteFinal.pdf`](docs/reporte_final/Equipo02_SEMEX_ReporteFinal.pdf) |
-| Presentación final ante SEMEX | [`docs/presentacion/`](docs/presentacion/) |
+| Presentación final ante SEMEX | [`Equipo02_SEMEX_Presentacion.pdf`](docs/presentacion/Equipo02_SEMEX_Presentacion.pdf) |
 | Video de la simulación en Unity (hora pico, fija contra mixta) | [`docs/video/Video_Unity_SEMEX.mp4`](docs/video/Video_Unity_SEMEX.mp4) |
 | Video de instalación y ejecución | [`docs/video/Reto_SEMEX_instalacion_y_ejecucion.mp4`](docs/video/Reto_SEMEX_instalacion_y_ejecucion.mp4) |
 | Notebook completo (todo el código en celdas, para Colab) | [`python/Reto_SEMEX_Corredor_COMPLETO.ipynb`](python/Reto_SEMEX_Corredor_COMPLETO.ipynb) |
