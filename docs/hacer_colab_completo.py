@@ -190,6 +190,74 @@ axes[0].legend(fontsize=8)
 plt.tight_layout(); plt.show()
 """)
 
+md("""
+## 4.1 Unity dibuja exactamente lo que calcula este backend
+
+Unity **no decide nada**. Cada segundo, este modelo guarda un **cuadro**: el id, el cruce, el acceso, la posición y el estado de **cada coche**,
+y por cruce el color de sus 4 semáforos, V, O, Q y D de sus detectores, la decisión del controlador y si la mixta está en **FIJO** o en **MODO PICO**.
+Unity solo lee esos cuadros (en vivo con `agent.py`, sección 11, o del archivo `alta_mixta.json` de `StreamingAssets`) y mueve los coches a esas posiciones.
+
+Aquí corremos **la misma corrida que ve Unity** (escenario Alta, semilla 0, 30 min), armamos el mismo JSON y lo comparamos **cuadro por cuadro**
+con el archivo que trae el proyecto de Unity.
+""")
+code("""
+import json
+
+def replay_unity(escenario, politica, seed=0):
+    \"\"\"Arma el mismo JSON que lee Unity (igual que experimentos.py).\"\"\"
+    p = dict(PARAMETROS, demanda=ESCENARIOS[escenario], politica=politica, seed=seed, grabar=1800, q_tabla=globals().get("Q"))
+    m = correr(p)
+    r = metricas(m)
+    return {"escenario": escenario, "politica": politica, "W_final": round(r["W_prom"], 1),
+            "throughput_final": round(r["throughput"]), "cuadros": json.loads(json.dumps(m.cuadros))}
+
+rep_fija = replay_unity("Alta", "fija")
+rep_mixta = replay_unity("Alta", "mixta")
+with open("alta_mixta.json", "w") as f:
+    json.dump(rep_mixta, f, separators=(",", ":"))
+print("segundos grabados:", len(rep_mixta["cuadros"]),
+      "· coches dibujados en total:", sum(len(c["ids"]) for c in rep_mixta["cuadros"]))
+""")
+md("""**Comparación con el archivo de Unity.** Baja `unity/InterseccionSEMEX/Assets/StreamingAssets/alta_mixta.json` del repositorio
+(si el repo es público lo baja solo; si no, te pide subirlo).""")
+code("""
+import urllib.request
+URL = "https://raw.githubusercontent.com/Aurak-mx/reto-semex-tc2008b/main/unity/InterseccionSEMEX/Assets/StreamingAssets/alta_mixta.json"
+try:
+    unity = json.load(urllib.request.urlopen(URL, timeout=30))
+except Exception:
+    from google.colab import files
+    print("No se pudo bajar del repo: sube alta_mixta.json de StreamingAssets")
+    subido = files.upload()
+    unity = json.loads(list(subido.values())[0])
+
+iguales = sum(a == b for a, b in zip(rep_mixta["cuadros"], unity["cuadros"]))
+print(f"cuadros idénticos: {iguales} de {len(unity['cuadros'])}")
+c, u = rep_mixta["cuadros"][1200], unity["cuadros"][1200]
+print(f"t = {u['t']} s · coche {u['ids'][0]}: Python x = {c['x'][0]} m, Unity x = {u['x'][0]} m")
+""")
+md("""**El mismo segundo, como lo muestra Unity en su tabla** (minuto 20 del replay): fase, plan, fila y decisión de cada controlador.
+Compáralo con la tabla de abajo a la izquierda de la pantalla de Unity con la tecla 3 (Alta) y E (Mixta).""")
+code("""
+k = 1200
+filas = []
+for nombre, rep in [("Fija", rep_fija), ("Mixta", rep_mixta)]:
+    for i, cr in enumerate(rep["cuadros"][k]["cr"]):
+        filas.append({"política": nombre, "cruce": LETRAS[i], "modo": cr["modo"].upper(), "fase en verde": cr["fase"],
+                      "s en verde": cr["tf"], "fila": sum(cr["Q"]), "decisión": cr["dec"], "motivo": cr["motivo"]})
+display(pd.DataFrame(filas))
+fig, (a1, a2) = plt.subplots(2, 1, figsize=(12, 4.8), dpi=90)
+fig.subplots_adjust(left=0.01, right=0.99, top=0.95, bottom=0.01, hspace=0.12)
+dibujar_cuadro(a1, rep_fija["cuadros"][k], "A. Tiempos fijos (lo que dibuja Unity arriba)")
+dibujar_cuadro(a2, rep_mixta["cuadros"][k], "Mixta (lo que dibuja Unity abajo)")
+plt.show()
+""")
+md("**Animación de los mismos cuadros que lee Unity** (un cuadro cada 4 s). Los coches se mueven igual que en el video.")
+code("""
+anim = animar(rep_fija["cuadros"], rep_mixta["cuadros"], ["A. Tiempos fijos", "Mixta (propuesta)"], desde=8 * 60, cada=4)
+HTML(anim.to_jshtml())
+""")
+
 # =====================================================================================
 md("""
 ## 5. Entrenar el Q-Learning (política D)

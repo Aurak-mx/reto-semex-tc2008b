@@ -1,7 +1,25 @@
-# Reto SEMEX · Corredor García Roel con control semafórico adaptativo
+# Reto SEMEX · Control semafórico mixto en el corredor García Roel
 
-**TC2008B.306 · Modelación de sistemas multiagentes con gráficas computacionales · Tec de Monterrey**
-Socio formador: SEMEX · Marcelo Guillé Martínez (A01723485)
+**TC2008B.306 · Modelación de sistemas multiagentes con gráficas computacionales · Tecnológico de Monterrey, Campus Monterrey**
+Socio formador: **SEMEX** · Profesores: Raúl V. Ramírez Velarde y Alfredo Alan Flores Saldivar · Diciembre de 2026
+
+**Equipo 2**
+
+Marcelo Guillé Martínez · Bruno Chavana · Christopher Evans · Francisco Daniel Mendoza Melo · Mauricio Sánchez
+
+## Entregables
+
+| | Archivo |
+|---|---|
+| Reporte final (PDF, 10 páginas) | [`docs/reporte_final/Equipo02_SEMEX_ReporteFinal.pdf`](docs/reporte_final/Equipo02_SEMEX_ReporteFinal.pdf) |
+| Presentación final ante SEMEX | [`docs/presentacion/`](docs/presentacion/) |
+| Video de la simulación en Unity (hora pico, fija contra mixta) | [`docs/video/Video_Unity_SEMEX.mp4`](docs/video/Video_Unity_SEMEX.mp4) |
+| Video de instalación y ejecución | [`docs/video/Reto_SEMEX_instalacion_y_ejecucion.mp4`](docs/video/Reto_SEMEX_instalacion_y_ejecucion.mp4) |
+| Notebook completo (todo el código en celdas, para Colab) | [`python/Reto_SEMEX_Corredor_COMPLETO.ipynb`](python/Reto_SEMEX_Corredor_COMPLETO.ipynb) |
+| Unity Package | [`unity/InterseccionSEMEX.unitypackage`](unity/InterseccionSEMEX.unitypackage) |
+| Resultados (CSV, gráficas, tabla Q, bitácoras) | [`resultados/`](resultados/) |
+
+## Descripción
 
 Simulamos **tres intersecciones en línea sobre Av. García Roel** (Monterrey) con los aforos reales de SEMEX:
 
@@ -15,7 +33,9 @@ Lo que una intersección desfoga por García Roel le llega a la siguiente, como 
 
 **Caso base:** los tiempos fijos de hoy (ciclo de 80 s, 34 s de verde por eje, desfase de 40 s entre cruces).
 
-**Nuestra propuesta: política mixta.** Cada cruce trabaja con los tiempos fijos mientras no hay pico. Cuando una calle llega a una demanda D ≥ 3.0 (promedio del último minuto) y la otra calle tiene menos de la mitad, ese cruce pasa a la actuada (B) y ajusta cada verde con los sensores. Regresa a los tiempos fijos cuando las dos calles bajan de D = 1.0, y como mínimo se queda 2 min en modo pico.
+**Nuestra propuesta: política mixta.** Cada cruce trabaja con los tiempos fijos mientras no hay pico. Cuando una calle llega a una demanda D ≥ 3.0 (promedio del último minuto) y la otra calle tiene menos de la mitad, ese cruce pasa a la actuada (B) y ajusta cada verde con los sensores (entre 10 y 60 s). Regresa a los tiempos fijos cuando las dos calles bajan de D = 1.0, y como mínimo se queda 2 min en modo pico.
+
+**Resultado principal (10 semillas, mismas llegadas para todas las políticas):** en la hora pico la espera promedio por coche baja de 161.9 s a 79.5 s (−51 %), la fila máxima baja 61 % y salen 7.4 % más coches por hora. Con demanda baja o balanceada la mixta no cambia ningún ciclo y queda igual que hoy.
 
 Contra ella comparamos también estas políticas:
 
@@ -26,55 +46,47 @@ Contra ella comparamos también estas políticas:
 
 La lógica de los agentes corre en Python (AgentPy) y Unity los dibuja en 3D: arriba la política fija y abajo la adaptativa (por defecto la mixta), con las mismas llegadas.
 
-**Conexión Python ↔ Unity (como en clase, pull en red):** `python/agent.py` crea los agentes y prende un servidor en `localhost:8585` (basado en `tc2008B_server.py`). En Unity, `AgentController.cs` le pide un paso con un `POST`, Python avanza el modelo un segundo y responde en JSON, y Unity crea, mueve o quita los coches (prefab `Assets/Prefabs/Coche.prefab`) y cambia los semáforos (prefab `Semaforo.prefab`). Si `agent.py` no está corriendo, Unity usa los replays guardados en `StreamingAssets`.
+![Unity](docs/reporte_final/figuras/fig3_unity.png)
+
+### Python decide, Unity dibuja
+
+Unity no tiene lógica de decisión. Hay dos formas de conectarlo, con el mismo formato de datos:
+
+- **En vivo (pull en red, como en clase):** `python/agent.py` crea los agentes y prende un servidor en `localhost:8585` (basado en `tc2008B_server.py`). En Unity, `AgentController.cs` le pide un paso con un `POST`, Python avanza el modelo un segundo y responde en JSON, y Unity crea, mueve o quita los coches (prefab `Assets/Prefabs/Coche.prefab`) y cambia los semáforos (prefab `Semaforo.prefab`).
+- **Replays:** `python/experimentos.py` guarda cada corrida como un JSON con un cuadro por segundo en `unity/InterseccionSEMEX/Assets/StreamingAssets/`. Si `agent.py` no está corriendo, Unity usa esos archivos.
+
+En la sección **4.1 del notebook completo** se corre la misma corrida que ve Unity (Alta, semilla 0), se compara cuadro por cuadro con `alta_mixta.json` de `StreamingAssets` (1,799 de 1,799 cuadros idénticos) y se anima en 2D: los coches se mueven igual que en el video.
 
 ```bash
-cd python && python agent.py      # 1. prender el backend (VS Code)
+cd python && python agent.py      # 1. prender el backend
 # 2. en Unity: abrir Assets/Scenes/Interseccion.unity y dar Play
 ```
 
 El entorno de la escena es el del Tec alrededor del corredor: CIAP, Residencias III, E1, Estadio Borregos, Centro Deportivo, Wellness Center y Parque Central (`Assets/Scripts/EntornoTec.cs`).
 
-![Unity](docs/capturas/unity_alta.png)
-
-## Para el equipo (empieza aquí)
-
-**Equipo:** Marcelo Guillé, Bruno, Christopher Evans, Daniel Mendoza y Mauricio.
-
-**Qué es:** simulación multiagente (Python + AgentPy) de 3 semáforos coordinados sobre Av. García Roel con los aforos de SEMEX, y su visualización en 3D en Unity.
-
-**Correr la simulación**
-- En Colab: sube `python/Reto_SEMEX_Corredor_COMPLETO.ipynb` (trae todo el código en celdas) y dale *Ejecutar todo*.
-- En tu compu: ver [Instalación](#instalación-desde-cero) y luego `cd python && python -m pytest -q && python experimentos.py --rapido`.
-
-**Abrir Unity:** instala **Unity 6000.6.8f1** en Unity Hub → *Add project from disk* → `unity/InterseccionSEMEX` → abre `Assets/Scenes/Interseccion.unity` → Play. La primera vez tarda (Unity regenera `Library/`, que no se sube).
-Los replays de las corridas ya vienen en `Assets/StreamingAssets/`.
-
-**Cómo colaborar**
-1. Acepta la invitación que te llega por correo / en github.com/notifications.
-2. `git clone <url-del-repo>` (una sola vez).
-3. Antes de trabajar: `git checkout main && git pull`.
-4. Crea tu rama: `git checkout -b tu-nombre/lo-que-haces`.
-5. `git add .` → `git commit -m "qué cambiaste"` → `git push -u origin tu-nombre/lo-que-haces`.
-6. En GitHub abre un **Pull Request** hacia `main`; alguien más lo revisa y le da *Merge*.
-
-Reglas: no trabajen directo en `main`; en Unity no editen la misma escena dos personas a la vez (avisen en el grupo); no suban `Library/`, `Build/` ni videos de más de 50 MB.
-
 ## Estructura
 
 ```
 python/
-  agent.py            backend: crea los agentes y prende el servidor al que se conecta Unity
+  agent.py            backend en vivo: crea los agentes y prende el servidor al que se conecta Unity
   simulacion.py       modelo: Vehiculo, Detector, Semaforo, Controlador, Corredor + políticas + métricas
   aprendizaje.py      entrena la política D (Q-Learning) y guarda la tabla Q
   experimentos.py     escenarios × políticas × semillas, gráficas, sensibilidad, replays JSON para Unity
   test_simulacion.py  pruebas de seguridad (sin conflictos, g_min ≤ g ≤ g_max, mismas llegadas, ...)
-  Reto_SEMEX_Corredor.ipynb  recorrido del modelo paso a paso (para Colab / Jupyter)
+  Reto_SEMEX_Corredor_COMPLETO.ipynb  todo el código en celdas, con la animación 2D y la comparación con Unity
+  Reto_SEMEX_Corredor.ipynb           recorrido del modelo paso a paso
   requirements.txt
-resultados/           CSV, gráficas PNG, tabla Q, bitácoras de eventos del controlador, replays JSON
-unity/InterseccionSEMEX/      proyecto de Unity 6 (escena Assets/Scenes/Interseccion.unity, scripts Corredor3D y DemoSEMEX)
+resultados/           CSV, gráficas PNG, parámetros, tabla Q y bitácoras de eventos del controlador
+unity/InterseccionSEMEX/      proyecto de Unity 6 (escena Assets/Scenes/Interseccion.unity)
 unity/InterseccionSEMEX.unitypackage
-docs/                 diagramas (clases, protocolos, estados), reporte técnico, presentación, capturas
+docs/
+  reporte_final/      reporte en PDF y Word, sus figuras y los scripts que lo generan
+  presentacion/       presentación final ante SEMEX
+  video/              video de la simulación y video de instalación
+  diagramas/          clases, protocolos y estados (.mmd y .png)
+  capturas/           capturas de Unity
+  como_decide_el_corredor.html   explicación interactiva de las reglas y los resultados
+  hacer_colab_completo.py        arma el notebook completo a partir de simulacion.py
 material/             aforos SEMEX de 15 min y croquis (datos de entrada)
 ```
 
@@ -277,7 +289,7 @@ Revisiones de seguridad que hace cada corrida:
 | Tiempo de recorrido (s) | Alta | 217.2 | 148.2 | +31.8 % |
 | Tiempo de recorrido (s) | Alta balanceada | 65.7 | 65.7 | +0.1 % |
 
-En Baja y en la Alta balanceada nunca hay pico, así que la mixta da exactamente lo mismo que la fija. En Media un cruce entra a modo pico de vez en cuando; en promedio mejora 3 %, pero en 3 de 10 semillas queda un poco arriba de la fija. En la hora pico real (Alta) la espera baja a la mitad: casi todo el pico está en A (Int. 02), que pasa de 233 s a 76 s. B y C suben (8 → 19 s y 12 → 28 s) porque ahora les llegan más coches desde A.
+En Baja y en la Alta balanceada nunca hay pico, así que la mixta da exactamente lo mismo que la fija. En Media un cruce entra a modo pico de vez en cuando; en promedio mejora 3 %: en 4 semillas mejora, en 3 queda un poco arriba de la fija y en 3 da lo mismo. En la hora pico real (Alta) la espera baja a la mitad: casi todo el pico está en A (Int. 02), que pasa de 233 s a 76 s. B y C suben (8 → 19 s y 12 → 28 s) porque ahora les llegan más coches desde A.
 
 Espera promedio por coche en el corredor (s), todas las políticas, con la misma medida:
 
@@ -295,7 +307,7 @@ B pura espera menos que la mixta en Alta, pero cambia los verdes en casi la mita
 ## Limitaciones
 
 - El umbral de pico `D_pico` = 3.0 lo elegimos con estas mismas corridas (con 2.5 gana más en Alta pero empeora la Alta balanceada). Habría que validarlo con datos reales de los sensores.
-- En Media la mixta mejora 3 % en promedio, pero en 3 de las 10 semillas queda un poco peor que la fija.
+- En Media la mixta mejora 3 % en promedio, pero en 3 de las 10 semillas queda un poco peor que la fija (la diferencia está dentro de la variación entre semillas).
 - En la hora pico, B y C esperan más que con la fija (8 → 19 s y 12 → 28 s), porque ahora les llegan los coches que antes se quedaban atorados en A.
 - Cada acceso es un solo carril recto: no modelamos vueltas, varios carriles ni peatones. Las llegadas son de Poisson con tasa fija dentro de cada escenario.
 - No simulamos fallas de sensores.
