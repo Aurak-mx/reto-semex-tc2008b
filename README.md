@@ -15,7 +15,7 @@ Marcelo Guillé Martínez · Bruno Chavana · Christopher Evans · Francisco Dan
 | Presentación final ante SEMEX | [`Equipo02_SEMEX_Presentacion.pdf`](docs/presentacion/Equipo02_SEMEX_Presentacion.pdf) |
 | Video de la simulación en Unity (hora pico, fija contra mixta) | [`docs/video/Video_Unity_SEMEX.mp4`](docs/video/Video_Unity_SEMEX.mp4) |
 | Video de instalación y ejecución | [`docs/video/Reto_SEMEX_instalacion_y_ejecucion.mp4`](docs/video/Reto_SEMEX_instalacion_y_ejecucion.mp4) |
-| Notebook completo (todo el código en celdas, para Colab) | [`python/Reto_SEMEX_Corredor_COMPLETO.ipynb`](python/Reto_SEMEX_Corredor_COMPLETO.ipynb) |
+| Notebook completo (todo el código en celdas, con el 2D y la comparación con Unity) | [`python/Reto_SEMEX_Corredor_COMPLETO.ipynb`](python/Reto_SEMEX_Corredor_COMPLETO.ipynb) · [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Aurak-mx/reto-semex-tc2008b/blob/main/python/Reto_SEMEX_Corredor_COMPLETO.ipynb) |
 | Unity Package | [`unity/InterseccionSEMEX.unitypackage`](unity/InterseccionSEMEX.unitypackage) |
 | Resultados (CSV, gráficas, tabla Q, bitácoras) | [`resultados/`](resultados/) |
 
@@ -57,6 +57,12 @@ Unity no tiene lógica de decisión. Hay dos formas de conectarlo, con el mismo 
 
 En la sección **4.1 del notebook completo** se corre la misma corrida que ve Unity (Alta, semilla 0), se compara cuadro por cuadro con `alta_mixta.json` de `StreamingAssets` (1,799 de 1,799 cuadros idénticos) y se anima en 2D: los coches se mueven igual que en el video.
 
+El mismo replay que lee Unity, dibujado en 2D (hora pico, minutos 8 a 28; arriba tiempos fijos, abajo la mixta). Rojo = coche detenido, azul = avanzando; los puntos de cada cruce son los semáforos y el texto es la decisión de cada controlador:
+
+![Corredor en 2D: tiempos fijos contra mixta](docs/img/corredor_2d_fija_vs_mixta.gif)
+
+Para correrlo: [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Aurak-mx/reto-semex-tc2008b/blob/main/python/Reto_SEMEX_Corredor_COMPLETO.ipynb) → *Entorno de ejecución → Ejecutar todo*. El GIF se genera con `python docs/gif_2d.py`.
+
 ```bash
 cd python && python agent.py      # 1. prender el backend
 # 2. en Unity: abrir Assets/Scenes/Interseccion.unity y dar Play
@@ -85,8 +91,10 @@ docs/
   video/              video de la simulación y video de instalación
   diagramas/          clases, protocolos y estados (.mmd y .png)
   capturas/           capturas de Unity
+  img/                GIF del corredor en 2D (fija contra mixta)
   como_decide_el_corredor.html   explicación interactiva de las reglas y los resultados
   hacer_colab_completo.py        arma el notebook completo a partir de simulacion.py
+  gif_2d.py                      arma el GIF 2D con los mismos JSON que lee Unity
 material/             aforos SEMEX de 15 min y croquis (datos de entrada)
 ```
 

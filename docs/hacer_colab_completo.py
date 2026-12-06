@@ -72,9 +72,11 @@ assert len(EXPLICA) == len(secciones), (len(EXPLICA), len(secciones))
 md("""
 # Reto SEMEX · Corredor García Roel con control semafórico adaptativo
 
-**TC2008B.306 · Socio formador: SEMEX**
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Aurak-mx/reto-semex-tc2008b/blob/main/python/Reto_SEMEX_Corredor_COMPLETO.ipynb)
 
-**Equipo:** Marcelo Guillé Martínez (A01723485) · Bruno · Christopher Evans · Daniel Mendoza · Mauricio
+**TC2008B.306 · Socio formador: SEMEX · Equipo 2**
+
+Marcelo Guillé Martínez · Bruno Chavana · Christopher Evans · Francisco Daniel Mendoza Melo · Mauricio Sánchez
 
 Simulamos **3 intersecciones en línea sobre Av. García Roel** (Monterrey) con los aforos reales de SEMEX:
 **A** = Int. 02 (Junco de la Vega), **B** = Int. 03 (Ahuehuetes / Los Nogales), **C** = Int. 04 (Jesús Cantú Leal / Covarrubias).
